@@ -324,7 +324,12 @@ window.ROE_RENDER_WORLD = (() => {
       ctx.save();
       if (h.kind === 'sweepTelegraph') {
         const p = 1 - h.timer / h.maxTimer;
-        ctx.strokeStyle = `rgba(255,46,91,${0.3 + p * 0.65})`; ctx.lineWidth = 40 * (1 - p * 0.35); ctx.beginPath(); ctx.moveTo(h.x1, h.y1); ctx.lineTo(h.x2, h.y2); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.setLineDash([14, 10]); ctx.stroke(); } else if (h.kind === 'slamColumn') { const p = 1 - h.timer / h.maxTimer; ctx.fillStyle = `rgba(225,29,72,${0.12 + p * 0.24})`; ctx.fillRect(h.x - h.width * 0.5, 0, h.width, GROUND_Y);
+        ctx.strokeStyle = `rgba(255,46,91,${0.3 + p * 0.65})`; ctx.lineWidth = 40 * (1 - p * 0.35);
+        ctx.beginPath(); ctx.moveTo(h.x1, h.y1); ctx.lineTo(h.x2, h.y2); ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.setLineDash([14, 10]); ctx.stroke();
+      } else if (h.kind === 'slamColumn') {
+        const p = 1 - h.timer / h.maxTimer;
+        ctx.fillStyle = `rgba(225,29,72,${0.12 + p * 0.24})`; ctx.fillRect(h.x - h.width * 0.5, 0, h.width, GROUND_Y);
         ctx.strokeStyle = '#ff4d79'; ctx.lineWidth = 2.4; ctx.strokeRect(h.x - h.width * 0.5, 0, h.width, GROUND_Y);
       } else if (h.kind === 'shockwave') {
         poly(ctx, [[h.x - 24, GROUND_Y], [h.x + (h.vx > 0 ? 12 : -12), GROUND_Y - h.h], [h.x + 24, GROUND_Y]], h.color || '#ff2e5b', '#ffe4e6', 1.6);
@@ -375,4 +380,85 @@ window.ROE_RENDER_WORLD = (() => {
       const t = s.life / s.maxLife;
       ctx.save(); ctx.globalAlpha = t; ctx.translate(s.x, s.y);
       if (s.type === 99) {
-        ctx.rotate(s.angle); ctx.strokeStyle = s.color; ctx.lineWidth =
+                ctx.rotate(s.angle); ctx.strokeStyle = s.color; ctx.lineWidth = 5 * t;
+        ctx.beginPath(); ctx.moveTo(-s.radius, 0); ctx.lineTo(s.radius, 0); ctx.stroke();
+        ctx.strokeStyle = s.core; ctx.lineWidth = 2 * t; ctx.stroke();
+      } else {
+        ctx.scale(s.facing, s.flip);
+        ctx.fillStyle = s.color;
+        ctx.beginPath(); ctx.arc(0, 0, s.radius, -1.35, 1.35, false); ctx.arc(-s.radius * 0.24, 0, s.radius * 0.86, 1.25, -1.25, true); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = s.core;
+        ctx.beginPath(); ctx.arc(0, 0, s.radius * 0.95, -1.1, 1.1, false); ctx.arc(-s.radius * 0.16, 0, s.radius * 0.88, 1.0, -1.0, true); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawParticles(ctx, particles) {
+    for (const p of particles) {
+      ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawFloatTexts(ctx, floatTexts) {
+    ctx.save(); ctx.textAlign = 'center';
+    for (const ft of floatTexts) {
+      ctx.globalAlpha = clamp(ft.life / ft.maxLife, 0, 1);
+      ctx.font = `900 ${ft.size}px "Segoe UI", system-ui, sans-serif`;
+      ctx.lineWidth = 4; ctx.strokeStyle = '#07020c';
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+    }
+    ctx.restore();
+  }
+
+  function drawGravityOverlay(ctx, hero, game, GROUND_Y, ARENA_W) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(168,85,247,0.42)'; ctx.lineWidth = 3;
+    for (let i = 0; i < 18; i++) {
+      const gx = ((i * 83 + game.time * 90) % (ARENA_W + 80)) - 40;
+      const gy = ((i * 197 + game.time * 1450) % (GROUND_Y + 120)) - 120;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + 125); ctx.stroke();
+    }
+    ctx.strokeStyle = hero.gravityStage >= 1 ? '#fde047' : '#c084fc'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(hero.x, GROUND_Y + 2, hero.gravityStage >= 1 ? 52 : 40, 11, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStatusOverlays(ctx, game, ARENA_W, ARENA_H) {
+    ctx.save();
+    if (game.curseWorldTimer > 0) {
+      ctx.fillStyle = 'rgba(101,163,13,0.09)'; ctx.fillRect(-200, -200, ARENA_W + 400, ARENA_H + 400);
+    }
+    if (game.timeFreezeTimer > 0) {
+      ctx.fillStyle = 'rgba(148,163,184,0.22)'; ctx.fillRect(-200, -200, ARENA_W + 400, ARENA_H + 400);
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.strokeRect(20, 20, ARENA_W - 40, ARENA_H - 40);
+    }
+    if (game.impactFrameTimer > 0) {
+      ctx.fillStyle = Math.floor(game.impactFrameTimer * 60) % 2 ? '#050208' : '#ffe4e6';
+      ctx.globalAlpha = 0.55; ctx.fillRect(-200, -200, ARENA_W + 400, ARENA_H + 400);
+    }
+    ctx.restore();
+  }
+
+  function drawSpeedLines(ctx, game, alpha, ARENA_W, ARENA_H) {
+    ctx.save(); ctx.globalAlpha = alpha * 0.5; ctx.strokeStyle = '#ffe4e6'; ctx.lineWidth = 2;
+    const cx = ARENA_W * 0.5, cy = ARENA_H * 0.45;
+    for (let i = 0; i < 24; i++) {
+      const ang = (i / 24) * Math.PI * 2 + game.time * 6;
+      const r1 = 430 + (i % 3) * 60, r2 = 820;
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1); ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  return {
+    drawSkyAndMoon, drawParallaxRuins, drawArenaFloor, drawAmbientEmbers,
+    drawAfterimages, drawShadowTome, drawHero, drawHazards, drawProjectiles,
+    drawSlashes, drawParticles, drawFloatTexts, drawGravityOverlay,
+    drawStatusOverlays, drawSpeedLines
+  };
+})();
