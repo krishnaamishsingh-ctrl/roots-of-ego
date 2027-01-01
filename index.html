@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ROOTS OF EGO</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div id="gameRoot">
@@ -24,15 +24,20 @@
         <div class="sword-strip">
           <div id="pillSword1" class="sword-pill unlocked active" title="Breaker Blade">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2L9 13l2 2L22 4l-2-2zM7 15l-4 4 2 2 4-4-2-2z"/></svg>
-            <span>BREAKER</span>
+            <span>BRK</span>
           </div>
           <div id="pillSword2" class="sword-pill unlocked" title="Force Charge Blade">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3L10 14l1.5 1.5L22.5 4.5 21 3zM4 20l5-5 1.5 1.5-5 5L4 20z"/></svg>
-            <span>FORCE</span>
+            <span>FRC</span>
           </div>
-          <div id="pillSword3" class="sword-pill" title="Rift Twin Blade">
+          <div id="pillSword3" class="sword-pill" title="Rift Twin Blade (Gate 3+)">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2l8 8-2 2-8-8V2h2zm16 0l-8 8 2 2 8-8V2h-2zM7 13l4 4-6 5 2-9zm10 0l-4 4 6 5-2-9z"/></svg>
-            <span>RIFT</span>
+            <span>RFT</span>
+          </div>
+          <div id="pillSword4" class="sword-pill" title="Chrono Rapier (Gate 5+)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3.5 2.5"/></svg>
+            <span>CHR</span>
+            <em id="chronoCdBadge" class="cd-badge"></em>
           </div>
         </div>
       </div>
@@ -67,16 +72,18 @@
       <div id="subtitleText"></div>
     </div>
 
-    <!-- TOUCH CONTROLS -->
+    <!-- TOUCH CONTROLS (360° JOYSTICK + ACTION BUTTONS) -->
     <div id="controlsOverlay">
-      <div class="ctrl-group">
-        <div class="ctrl-row">
-          <button class="touch-btn" id="btnLeft" aria-label="Move Left">◀<span class="sub">LEFT</span></button>
-          <button class="touch-btn" id="btnRight" aria-label="Move Right">▶<span class="sub">RIGHT</span></button>
-        </div>
-        <div class="ctrl-col">
-          <button class="touch-btn fly-btn" id="btnFly" aria-label="Fly and Struggle">▲<span class="sub">FLY</span></button>
-          <button class="touch-btn" id="btnDown" aria-label="Descend">▼<span class="sub">DOWN</span></button>
+      <div id="joystickZone" class="joystick-zone" aria-label="360 Degree Movement Joystick">
+        <div id="joystickBase" class="joystick-base">
+          <span class="joy-dir joy-n">▲</span>
+          <span class="joy-dir joy-e">▶</span>
+          <span class="joy-dir joy-s">▼</span>
+          <span class="joy-dir joy-w">◀</span>
+          <span class="joy-cross joy-cross-h"></span>
+          <span class="joy-cross joy-cross-v"></span>
+          <div id="joystickDirLabel" class="joy-label">MOVE</div>
+          <div id="joystickKnob" class="joystick-knob"></div>
         </div>
       </div>
 
@@ -85,7 +92,7 @@
           <button class="touch-btn sword-btn" id="btnSword" aria-label="Switch Sword">⚔<span class="sub">SWORD</span></button>
           <button class="touch-btn dash-btn" id="btnDash" aria-label="Dash">⚡<span class="sub">DASH</span></button>
         </div>
-        <button class="touch-btn atk-btn" id="btnAttack" aria-label="Slash or Hold Wave">SLASH<span class="sub">HOLD:WAVE</span></button>
+        <button class="touch-btn atk-btn" id="btnAttack" aria-label="Slash or Hold Special">SLASH<span class="sub" id="atkBtnSub">HOLD:WAVE</span></button>
       </div>
     </div>
 
@@ -93,14 +100,14 @@
     <div id="titleScreen" class="screen-overlay">
       <div class="game-kicker">THE ABYSSAL PASSAGE</div>
       <h1 class="game-title">ROOTS OF EGO</h1>
-      <div class="boss-subtitle">6 GATES · 6 DEVILS · 100% POTENTIAL</div>
+      <div class="boss-subtitle">6 GATES · 6 DEVILS · 4 BLADES · 100% POTENTIAL</div>
       <div class="btn-row">
         <button id="openMapBtn" class="primary-btn">GATE MAP &amp; STORY</button>
         <button id="quickStartBtn" class="secondary-btn">CONTINUE FIGHT</button>
       </div>
       <div class="controls-hint">
-        <strong>FLY / GRAVITY STRUGGLE:</strong> Hold <strong>▲ FLY / SPACE</strong> to soar or push up off the floor!<br />
-        <strong>MOVE:</strong> A D / Arrows &nbsp;|&nbsp; <strong>SLASH / HOLD WAVE:</strong> J / Z &nbsp;|&nbsp; <strong>DASH:</strong> Shift / K &nbsp;|&nbsp; <strong>SWORD:</strong> Q / E
+        <strong>360° JOYSTICK:</strong> Drag <strong>▲ N</strong> to fly / break Gravity, <strong>↗ NE</strong> to fly + move right, <strong>▼ S</strong> to dive.<br />
+        <strong>DESKTOP:</strong> WASD / Arrows &nbsp;|&nbsp; <strong>SLASH / HOLD:</strong> J / Z &nbsp;|&nbsp; <strong>DASH:</strong> Shift / K &nbsp;|&nbsp; <strong>SWORD:</strong> Q / E / 1-4
       </div>
     </div>
 
@@ -108,7 +115,7 @@
     <div id="gateMapScreen" class="screen-overlay hidden">
       <div class="map-header">
         <div class="game-kicker">UNDERWORLD PASSAGE</div>
-        <h2 class="game-title" style="font-size: clamp(26px, 5vw, 46px);">THE 6 SEALED GATES</h2>
+        <h2 class="game-title" style="font-size: clamp(24px, 4.8vw, 44px);">THE 6 SEALED GATES</h2>
         <p id="mapLoreText" class="map-lore"></p>
         <div id="heroProgressBar" class="hero-progress-bar"></div>
       </div>
@@ -149,11 +156,11 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=3"></script>
-  <script src="js/audio.js?v=3"></script>
-  <script src="js/render_boss.js?v=3"></script>
-  <script src="js/render_world.js?v=3"></script>
-  <script src="js/boss_ai.js?v=3"></script>
-  <script src="js/game.js?v=3"></script>
+  <script src="js/data.js?v=4"></script>
+  <script src="js/audio.js?v=4"></script>
+  <script src="js/render_boss.js?v=4"></script>
+  <script src="js/render_world.js?v=4"></script>
+  <script src="js/boss_ai.js?v=4"></script>
+  <script src="js/game.js?v=4"></script>
 </body>
 </html>
