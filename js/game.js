@@ -503,6 +503,65 @@
         if (h.fullAwaken && Math.random() < 0.65) spawnParts(h.x + (Math.random() - 0.5) * 90, 40 + Math.random() * 200, 1, Math.random() < 0.5 ? '#fde047' : '#ff2e5b', 180, 3.6, 0.45, 520);
         if ((h.life -= dt) <= 0) hazards.splice(i, 1);
       } else if (h.kind === 'sweepTelegraph' || h.kind === 'slamColumn') { if ((h.timer -= dt) <= 0) hazards.splice(i, 1); }
+      
       else if (h.kind === 'shockwave') { h.x += h.vx * dt; h.life -= dt; if (!h.hit && Math.abs(hero.x - h.x) < (h.w || 46) * 0.68 && hero.y > GROUND_Y - (h.h || 66)) { h.hit = true; damageHero(16, h.vx > 0 ? 300 : -300); } if (h.life <= 0 || h.x < -80 || h.x > ARENA_W + 80) hazards.splice(i, 1); }
       else if (h.kind === 'debrisColumn') { if (!h.falling) { if ((h.telegraph -= dt) <= 0) { h.falling = true; h.vy = 1180; } } else { h.y += h.vy * dt; if (!h.hit && Math.abs(hero.x - h.x) < h.width * 0.55 && Math.abs((hero.y - 36) - h.y) < 58) { h.hit = true; damageHero(17, hero.x < h.x ? -260 : 260); if (game.gravityTimer > 0 && hero.gravityStage === 0) { hero.gravityProgress = Math.max(0, hero.gravityProgress - 0.25); addText(hero.x, hero.y - 96, 'CRUSHED!', '#c084fc', 20); } } if (h.y >= GROUND_Y - 10) { AUDIO.playCrack(0, 0.85); spawnParts(h.x, GROUND_Y - 6, 14, '#9333ea', 280, 4, 0.4, 340); hazards.splice(i, 1); } } }
-      else if (h.kind === 'boulder') { h.life -= dt; if ((h.hover -= dt) > 0) h.y += Math.sin(game.time * 14) * 0.35; else { if (!h.launched) { h.launched = true; const a = Math.atan2((hero.y - 40) - h.y, hero.x - h.x); h.vx = Math.cos(a) * 760; h.vy = Math.sin(a) * 760; AUDIO.playDash(); } h.x += h.vx * dt; h.y += h.vy * dt; if (!h.hit && dist(hero.x, hero.y - 38, h.x, h.y) < h.radius + 20) { h.hit = true; damageHero(17, h.vx > 0 ? 320 : -320); hazards.splice(i, 1); continue; } if (h.y >= GROUND_Y - 10) { AUDIO.playCrack(0, 0.85); spawnParts(h.x, GROUND_Y - 6, 12, '#c084fc', 260, 4, 0.38, 300); hazards.splice(i, 1); continue; } } if (h.life <= 0) haza
+      else if (h.kind === 'boulder') { h.life -= dt; if ((h.hover -= dt) > 0) h.y += Math.sin(game.time * 14) * 0.35; else { if (!h.launched) { h.launched = true; const a = Math.atan2((hero.y - 40) - h.y, hero.x - h.x); h.vx = Math.cos(a) * 760; h.vy = Math.sin(a) * 760; AUDIO.playDash(); } h.x += h.vx * dt; h.y += h.vy * dt; if (!h.hit && dist(hero.x, hero.y - 38, h.x, h.y) < h.radius + 20) { h.hit = true; damageHero(17, h.vx > 0 ? 320 : -320); hazards.splice(i, 1); continue; } if (h.y >= GROUND_Y - 10) { AUDIO.playCrack(0, 0.85); spawnParts(h.x, GROUND_Y - 6, 12, '#c084fc', 260, 4, 0.38, 300); hazards.splice(i, 1); continue; } } if (h.life <= 0) hazards.splice(i, 1); }
+      else if (h.kind === 'chainHook') { h.sx = boss.x; h.sy = boss.y - 126; if (!h.returning) { h.hx += h.vx * dt; h.hy += h.vy * dt; h.timer -= dt; if (!h.hit && dist(hero.x, hero.y - 40, h.hx, h.hy) < 44) { h.hit = true; h.returning = true; damageHero(15, 0); addText(hero.x, hero.y - 84, 'HOOKED!', '#fb923c', 22); } if (h.timer <= 0 || h.hx < 0 || h.hx > ARENA_W || h.hy > GROUND_Y) h.returning = true; } else { const a = Math.atan2(h.sy - h.hy, h.sx - h.hx); h.hx += Math.cos(a) * 1150 * dt; h.hy += Math.sin(a) * 1150 * dt; if (h.hit) hero.x = lerp(hero.x, h.hx, clamp(dt * 12, 0, 1)); if (dist(h.hx, h.hy, h.sx, h.sy) < 38) hazards.splice(i, 1); } }
+      else if (h.kind === 'cursePool') { h.life -= dt; h.tick -= dt; if (h.tick <= 0 && hero.grounded && Math.abs(hero.x - h.x) < h.radius) { h.tick = 0.72; damageHero(9, 0); hero.aura = Math.max(0, hero.aura - 12); boss.hp = Math.min(boss.maxHp, boss.hp + 45); } if (h.life <= 0) hazards.splice(i, 1); }
+      else if (h.kind === 'timeCut') { h.life -= dt; if ((h.timer -= dt) <= 0 && !h.ready) { h.ready = true; AUDIO.playSlash(4); AUDIO.playCrack(0, 0.55); if (!h.hit && dist(hero.x, hero.y - 44, h.x, h.y) < 95) { h.hit = true; damageHero(16, -220); } } if (h.life <= 0) hazards.splice(i, 1); }
+      else if (h.kind === 'auraBurst') { h.life -= dt; h.r = lerp(32, h.maxR, 1 - clamp(h.life / h.maxLife, 0, 1)); if (h.life <= 0) hazards.splice(i, 1); }
+      else if (h.kind === 'vortex') { h.life -= dt; h.tick = (h.tick || 0.55) - dt; const d = dist(hero.x, hero.y - 40, h.x, h.y); if (d < h.r + 120 && hero.dashTimer <= 0 && !frozen) hero.x = clamp(hero.x + Math.sign(h.x - hero.x) * h.pull * dt, 45, 1020); if (d < 56 && h.tick <= 0) { h.tick = 0.55; damageHero(10, 0); } if (h.life <= 0) hazards.splice(i, 1); }
+      else if (h.kind === 'meteor') { h.life -= dt; h.x += h.vx * dt; h.y += h.vy * dt; if (!h.hit && dist(hero.x, hero.y - 38, h.x, h.y) < 48) { h.hit = true; damageHero(19, -280); AUDIO.playMeteorCrash(); hazards.splice(i, 1); continue; } if (h.y >= GROUND_Y - 10) { AUDIO.playMeteorCrash(); spawnParts(h.x, GROUND_Y - 6, 16, '#ff2e5b', 320, 4.5, 0.45, 320); hazards.splice(i, 1); continue; } if (h.life <= 0) hazards.splice(i, 1); }
+      else if (h.kind === 'annihilationBeam') { h.life -= dt; if (!h.firing && (h.telegraph -= dt) <= 0) { h.firing = true; game.shake = Math.max(game.shake, 16); AUDIO.playBeamRoar(); } if (h.firing) { h.tick -= dt; if (h.tick <= 0 && Math.abs(hero.x - h.x) < h.width * 0.52) { h.tick = 0.26; damageHero(15, hero.x < h.x ? -320 : 320); } } if (h.life <= 0) hazards.splice(i, 1); }
+      else if (h.kind === 'riftCut') { if ((h.timer -= dt) <= 0) { damageBoss(h.damage, h.x, h.y, false, 0.45); slashes.push({ x: h.x, y: h.y, facing: 1, radius: 52, type: 99, angle: h.angle, life: 0.16, maxLife: 0.16, color: '#d8b4fe', core: '#fff' }); hazards.splice(i, 1); } }
+    }
+    for (let i = slashes.length - 1; i >= 0; i--) if ((slashes[i].life -= dt) <= 0) slashes.splice(i, 1);
+    for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.life -= dt; p.vy += p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.life <= 0) particles.splice(i, 1); }
+    for (let i = floatTexts.length - 1; i >= 0; i--) { const ft = floatTexts[i]; ft.life -= dt; ft.y += ft.vy * dt; ft.vy *= 0.92; if (ft.life <= 0) floatTexts.splice(i, 1); }
+    for (let i = floorCracks.length - 1; i >= 0; i--) if ((floorCracks[i].life -= dt) <= 0) floorCracks.splice(i, 1);
+    ui.hpFill.style.width = `${(hero.hp / hero.maxHp) * 100}%`; ui.auraFill.style.width = `${(hero.aura / hero.maxAura) * 100}%`;
+    const bp = (boss.hp / boss.maxHp) * 100; ui.bossFill.style.width = `${bp}%`; ui.bossTrail.style.width = `${(boss.displayHpTrail / boss.maxHp) * 100}%`; ui.bossPct.textContent = `${Math.ceil(bp)}%`;
+    ui.bossTag.textContent = boss.id === 'dravos' ? (boss.powerLevel === 2 ? '100% DEVIL' : boss.powerLevel === 1 ? '80% POWER' : '20% POWER') : (boss.pattern === 'chronoHeal' ? 'REWINDING' : boss.state === 'stunned' ? 'STUNNED' : game.phase2 ? 'PHASE II' : 'PHASE I');
+    const st = game.chronoSealTimer > 0 ? 'CHRONO SEAL' : game.heroTimePauseTimer > 0 ? 'TIME PAUSED' : frozen ? 'TIME ZERO' : game.gravityTimer > 0 ? (hero.gravityStage >= 1 ? 'GRAVITY DEFIED' : 'GRAVITY LOCK') : game.curseWorldTimer > 0 ? 'CURSED' : boss.armorBreakTimer > 0 ? 'ARMOR BROKEN' : (hero.hammerSmashFxTimer > 0 && hero.hammerAwakenLevel >= 2 ? 'FULL AWAKENING' : (hero.form >= 4 ? '100% APEX' : ''));
+    ui.statusPill.textContent = st; ui.statusPill.classList.toggle('visible', !!st);
+    const hCd = Math.ceil(hero.hammerCooldown || 0), hCh = hero.hammerCharges || 0;
+    if (ui.pills[3]) ui.pills[3].classList.toggle('cooldown', hCd > 0 || hCh <= 0);
+    const hTxt = hCh <= 0 ? '0' : (hCd > 0 ? `${hCd}s` : `${hCh}x`);
+    if (lastHammerTxt !== hTxt) { lastHammerTxt = hTxt; if (ui.hammerBadge) ui.hammerBadge.textContent = hTxt; }
+    const cdLeft = Math.ceil(hero.chronoCooldown); if (ui.pills[4]) ui.pills[4].classList.toggle('cooldown', cdLeft > 0);
+    const cdTxt = cdLeft > 0 ? `${cdLeft}s` : ''; if (lastCdTxt !== cdTxt) { lastCdTxt = cdTxt; ui.cdBadge.textContent = cdTxt; }
+    const subTxt = hero.activeSword === 2 ? 'RAPID' : hero.activeSword === 3 ? (hCh <= 0 ? 'EMPTY' : (hCd > 0 ? `CD:${hCd}S` : `HOLD:${hCh}X`)) : hero.activeSword === 4 ? (cdLeft > 0 ? `CD:${cdLeft}S` : 'HOLD:HEAL') : 'BREAKER';
+    if (lastAtkSub !== subTxt) { lastAtkSub = subTxt; ui.atkSub.textContent = subTxt; }
+  }
+
+  function render() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#050208'; ctx.fillRect(0, 0, cssW, cssH);
+    const sx = game.shake > 0 ? (Math.random() - 0.5) * game.shake * 2.1 : 0, sy = game.shake > 0 ? (Math.random() - 0.5) * game.shake * 2.1 : 0;
+    const theme = RBOSS.getTheme(game.state === 'title' ? 'vaelkor' : boss.id), cam = (hero.x - 400) * 0.04;
+    ctx.save(); ctx.translate(originX + sx * viewScale, originY + sy * viewScale); ctx.scale(viewScale, viewScale);
+    RWORLD.drawSkyAndMoon(ctx, game, theme, cam, ARENA_W, GROUND_Y); RWORLD.drawParallaxRuins(ctx, game, theme, cam, GROUND_Y);
+    RWORLD.drawArenaFloor(ctx, game, theme, floorCracks, GROUND_Y, ARENA_W, ARENA_H); RWORLD.drawAmbientEmbers(ctx, ambientEmbers);
+    const drawBossObj = game.state === 'title' ? { ...boss, id: 'vaelkor', x: 870, y: 350, facing: -1, handL: { x: 685, y: 375 }, handR: { x: 1055, y: 370 }, alpha: 1 } : boss;
+    RBOSS.drawBoss(ctx, drawBossObj, game, hero, GROUND_Y); RWORLD.drawBossHealAura(ctx, drawBossObj, game); RWORLD.drawHazards(ctx, hazards, GROUND_Y, game);
+    RWORLD.drawAfterimages(ctx, hero); RWORLD.drawShadowTome(ctx, hero, game, SWORD_INFO); RWORLD.drawHero(ctx, hero, game, SWORD_INFO, GROUND_Y);
+    RWORLD.drawHeroChronoHealFX(ctx, hero, game); RWORLD.drawChronoSphere(ctx, hero, game);
+    RWORLD.drawProjectiles(ctx, projectiles, game); RWORLD.drawSlashes(ctx, slashes); RWORLD.drawParticles(ctx, particles); RWORLD.drawFloatTexts(ctx, floatTexts);
+    if (game.gravityTimer > 0) RWORLD.drawGravityOverlay(ctx, hero, game, GROUND_Y, ARENA_W);
+    RWORLD.drawStatusOverlays(ctx, game, ARENA_W, ARENA_H);
+    if (game.speedLinesAlpha > 0.02) RWORLD.drawSpeedLines(ctx, game, game.speedLinesAlpha, ARENA_W, ARENA_H);
+    if (game.flashAlpha > 0.01) { ctx.fillStyle = game.flashColor; ctx.globalAlpha = game.flashAlpha; ctx.fillRect(-200, -200, ARENA_W + 400, ARENA_H + 400); ctx.globalAlpha = 1; }
+    ctx.restore();
+  }
+
+  ui.muteBtn.addEventListener('click', () => updateMuteIcon(AUDIO.toggleMute())); ui.mapBtn.addEventListener('click', openGateMap);
+  $('openMapBtn').addEventListener('click', () => { AUDIO.init(); openGateMap(); });
+  $('quickStartBtn').addEventListener('click', () => { AUDIO.init(); startGate(Math.min(6, save.clearedGate + 1)); });
+  $('mapBackBtn').addEventListener('click', () => { game.state = 'title'; hideAllScreens(); ui.title.classList.remove('hidden'); });
+  $('blackoutRetryBtn').addEventListener('click', () => { AUDIO.init(); startGate(game.activeBossData.gate); });
+  $('blackoutMapBtn').addEventListener('click', openGateMap); $('retryBtn').addEventListener('click', () => { AUDIO.init(); startGate(game.activeBossData.gate); });
+  $('endMapBtn').addEventListener('click', openGateMap); ui.nextGateBtn.addEventListener('click', () => { AUDIO.init(); startGate(Math.min(6, game.activeBossData.gate + 1)); });
+  let lastTs = performance.now();
+  function loop(now) { const dt = (now - lastTs) / 1000; lastTs = now; update(dt); render(); requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
