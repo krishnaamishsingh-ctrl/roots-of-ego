@@ -1,79 +1,28 @@
-/* Roots of Ego V4 — 4 Swords (Chrono 15s), Incantations, Vaelkor Option C & Balanced Bosses */
+/* Roots of Ego V4 — Clean Single-Paste data.js */
 window.ROE_DATA = {
   world: {
     title: "ROOTS OF EGO",
     realmName: "The Abyssal Passage",
     summary: "Deep beneath the earth lies a dark vertical passage sealed by ancient roots. Every devil inside was born from human ego, fear, and ambition. Shatter the five outer gates to confront Vaelkor, the Supreme Gravity King waiting at the bottom."
   },
-
-  settings: {
-    language: "en-US",
-    useMp3VoiceFirst: false,
-    enableRobotTts: false,
-    blackoutSilenceMs: 800,
-    chronoHealCooldown: 15
-  },
-
-  heroLines: {
-    chronoHeal: "Hourglass... Halt! Rewind my wounds!"
-  },
-
+  settings: { language: "en-US", useMp3VoiceFirst: false, enableRobotTts: false, blackoutSilenceMs: 800, chronoHealCooldown: 15 },
+  heroLines: { chronoHeal: "Hourglass... Halt! Rewind my wounds!" },
   swords: [
-    {
-      id: 1,
-      key: "breaker",
-      name: "Breaker Blade",
-      role: "Anti-Magic & Heavy Break",
-      detail: "Reflects dark magic, shatters devil armor, and cuts through heavy chains.",
-      unlockGate: 1,
-      color: "#ff2e5b"
-    },
-    {
-      id: 2,
-      key: "force",
-      name: "Force Charge Blade",
-      role: "Long-Range & Stun",
-      detail: "Hold Attack to unleash a heavy crescent wave with high burst damage.",
-      unlockGate: 1,
-      color: "#fbbf24"
-    },
-    {
-      id: 3,
-      key: "rift",
-      name: "Rift Twin Blade",
-      role: "High-Speed Combo",
-      detail: "Rapid twin-slashes unlocked at Gate 3 for stun windows and fast bosses.",
-      unlockGate: 3,
-      color: "#c084fc"
-    },
-    {
-      id: 4,
-      key: "chrono",
-      name: "Chrono Rapier",
-      role: "Time Pause & Heal (15s)",
-      detail: "Kronath's stolen clock blade. Hold Attack (15s cooldown) to pause time and rewind lost HP.",
-      unlockGate: 5,
-      color: "#67e8f9"
-    }
+    { id: 1, key: "breaker", name: "Breaker Blade", role: "Anti-Magic & Heavy Break", detail: "Reflects dark magic, shatters devil armor, and cuts through heavy chains.", unlockGate: 1, color: "#ff2e5b" },
+    { id: 2, key: "force", name: "Force Charge Blade", role: "Long-Range & Stun", detail: "Hold Attack to unleash a heavy crescent wave with high burst damage.", unlockGate: 1, color: "#fbbf24" },
+    { id: 3, key: "rift", name: "Rift Twin Blade", role: "High-Speed Combo", detail: "Rapid twin-slashes unlocked at Gate 3 for stun windows and fast bosses.", unlockGate: 3, color: "#c084fc" },
+    { id: 4, key: "chrono", name: "Chrono Rapier", role: "Time Pause & Heal (15s)", detail: "Kronath's stolen clock blade. Hold Attack (15s cooldown) to pause time and rewind lost HP.", unlockGate: 5, color: "#67e8f9" }
   ],
-
   heroForms: [
     { id: 1, name: "Base Breaker", minGate: 1, desc: "Compact fighter with dark coat and awakening Shadow Tome." },
     { id: 2, name: "Shadow Muscle", minGate: 3, desc: "Broader muscular frame, torn sleeves, dark smoke aura." },
     { id: 3, name: "Abyssal Vessel", minGate: 5, desc: "Shadow gauntlets, glowing mark lines, thick black flames." },
     { id: 4, name: "Winged Apex (100%)", minGate: 6, desc: "Full muscular surge with jagged black shadow wings against Vaelkor." }
   ],
-
   bosses: [
     {
-      id: "vexar",
-      gate: 1,
-      name: "VEXAR",
-      title: "Hollow Trickster",
-      category: "Starter Devil",
-      powerPhases: ["Agile Rogue"],
-      maxHp: 3200,
-      targetSeconds: 115,
+      id: "vexar", gate: 1, name: "VEXAR", title: "Hollow Trickster", category: "Starter Devil",
+      powerPhases: ["Agile Rogue"], maxHp: 3200, targetSeconds: 115,
       magicType: "Throwing Daggers, Shadow Decoys & Blunder Stun",
       lore: "Loud, agile, and careless. Guards the outer stone courtyard and laughs off challengers before slipping up.",
       voiceProfile: { style: "Fast smirking trickster", cue: "laugh_wind", wordPaceMs: 165 },
@@ -88,14 +37,8 @@ window.ROE_DATA = {
       }
     },
     {
-      id: "karnok",
-      gate: 2,
-      name: "KARNOK",
-      title: "Cinder Warden",
-      category: "Warlord Brute",
-      powerPhases: ["Iron Armor", "Molten Furnace"],
-      maxHp: 4400,
-      targetSeconds: 155,
+      id: "karnok", gate: 2, name: "KARNOK", title: "Cinder Warden", category: "Warlord Brute",
+      powerPhases: ["Iron Armor", "Molten Furnace"], maxHp: 4400, targetSeconds: 155,
       magicType: "Chain Hook Pull, Great Axe & Molten Spikes",
       lore: "A towering armored jailer forging iron chains and furnace spikes. Tests heavy Breaker Blade timing.",
       voiceProfile: { style: "Heavy stone-deep slow growl", cue: "chain_anvil", wordPaceMs: 255 },
@@ -104,15 +47,14 @@ window.ROE_DATA = {
         entry: { text: "No blade crosses my iron gate. Break yourself against these chains.", clip: "entry.mp3" },
         chainCast: { text: "Iron Verdict... Drag him back!", clip: "chain.mp3" },
         phase2: { text: "Molten Furnace... Break open and swallow him!", clip: "phase2.mp3" },
-        retry:     {
-      id: "morveth",
-      gate: 3,
-      name: "MORVETH",
-      title: "Plague Whisper",
-      category: "Rebel Devil",
-      powerPhases: ["Curse Hex", "Decay World"],
-      maxHp: 5800,
-      targetSeconds: 195,
+        retry: { text: "Still standing? The iron remembers your weakness.", clip: "retry.mp3" },
+        blackoutWin: { text: "Iron never bends. Know your weight. I win.", clip: "win.mp3", laugh: "laugh.mp3" },
+        defeated: { text: "Impossible... The deeper rebels are waking now...", clip: "defeated.mp3" }
+      }
+    },
+    {
+      id: "morveth", gate: 3, name: "MORVETH", title: "Plague Whisper", category: "Rebel Devil",
+      powerPhases: ["Curse Hex", "Decay World"], maxHp: 5800, targetSeconds: 195,
       magicType: "Curse-Warding Magic & Decay Pools",
       lore: "A rogue plague sorcerer obeying no king. Weakens aura, steals healing from decay pools, and seals movement.",
       voiceProfile: { style: "Cold eerie whisper with shadow echo", cue: "distant_bell", wordPaceMs: 265 },
@@ -127,14 +69,8 @@ window.ROE_DATA = {
       }
     },
     {
-      id: "kronath",
-      gate: 4,
-      name: "KRONATH",
-      title: "Shattered Hour",
-      category: "Rebel Devil",
-      powerPhases: ["Time Zero", "Clock Rewind"],
-      maxHp: 6800,
-      targetSeconds: 225,
+      id: "kronath", gate: 4, name: "KRONATH", title: "Shattered Hour", category: "Rebel Devil",
+      powerPhases: ["Time Zero", "Clock Rewind"], maxHp: 6800, targetSeconds: 225,
       magicType: "Time Magic, Freeze Cuts & Wound Rewind",
       lore: "A cold rogue duelist wielding clock-hand rapiers. Defeat him to claim his Chrono Rapier.",
       voiceProfile: { style: "Calm zero-emotion razor clarity", cue: "clock_freeze", wordPaceMs: 230 },
@@ -149,14 +85,8 @@ window.ROE_DATA = {
       }
     },
     {
-      id: "dravos",
-      gate: 5,
-      name: "DRAVOS",
-      title: "Gravity Vessel",
-      category: "Possessed Human Host",
-      powerPhases: ["20% Human Host", "80% Half-Wing", "100% Possession"],
-      maxHp: 8200,
-      targetSeconds: 265,
+      id: "dravos", gate: 5, name: "DRAVOS", title: "Gravity Vessel", category: "Possessed Human Host",
+      powerPhases: ["20% Human Host", "80% Half-Wing", "100% Possession"], maxHp: 8200, targetSeconds: 265,
       magicType: "Borrowed Gravity Magic & Heavy Scepter",
       lore: "An arrogant mortal wearing Vaelkor's contract. Walks as a man at 20%, sprouts a wing at 80%, and erupts at 100%.",
       voiceProfile: { style: "Arrogant human turning dark and layered", cue: "heartbeat_rise", wordPaceMs: 215 },
@@ -172,14 +102,8 @@ window.ROE_DATA = {
       }
     },
     {
-      id: "vaelkor",
-      gate: 6,
-      name: "VAELKOR",
-      title: "Supreme Gravity Sovereign",
-      category: "Final Devil King",
-      powerPhases: ["Manifest", "True Gravity Domain", "Chrono Seal"],
-      maxHp: 11200,
-      targetSeconds: 360,
+      id: "vaelkor", gate: 6, name: "VAELKOR", title: "Supreme Gravity Sovereign", category: "Final Devil King",
+      powerPhases: ["Manifest", "True Gravity Domain", "Chrono Seal"], maxHp: 11200, targetSeconds: 360,
       magicType: "Absolute Gravity, Chrono Sphere Seal & Time Heal",
       lore: "The colossal king sealed at the deepest core. Commands both crushing gravity and a Roman-numeral time sphere.",
       voiceProfile: { style: "Calm god-tier deep bass with cave echo", cue: "silence_drop_boom", wordPaceMs: 315 },
@@ -197,8 +121,3 @@ window.ROE_DATA = {
     }
   ]
 };
-{ text: "Still standing? The iron remembers your weakness.", clip: "retry.mp3" },
-        blackoutWin: { text: "Iron never bends. Know your weight. I win.", clip: "win.mp3", laugh: "laugh.mp3" },
-        defeated: { text: "Impossible... The deeper rebels are waking now...", clip: "defeated.mp3" }
-      }
-    },
