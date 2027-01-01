@@ -156,46 +156,11 @@
     </div>
   </div>
 
-  <script>
-  window.__roeLog = function(msg, bg) {
-    var box = document.getElementById('roeErrBox');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'roeErrBox';
-      box.style.cssText = 'position:fixed;top:6px;left:6px;right:6px;z-index:99999;color:#fff;padding:10px;border:2px solid #fff;border-radius:8px;font:12px/1.4 monospace;word-break:break-word;white-space:pre-wrap;pointer-events:none;';
-      box.style.background = bg || '#7f1d1d';
-      document.body.appendChild(box);
-    }
-    if (bg === '#7f1d1d') box.style.background = '#7f1d1d';
-    box.textContent += msg + '\n';
-  };
-  window.addEventListener('error', function(e) {
-    var src = e.filename ? e.filename.split('/').pop() : (e.target && e.target.src ? e.target.src.split('/').pop() : 'script');
-    var loc = e.lineno ? (':' + e.lineno + (e.colno ? ':' + e.colno : '')) : '';
-    window.__roeLog('ERR: ' + (e.message || 'Load failed') + ' [' + src + loc + ']', '#7f1d1d');
-  }, true);
-</script>
-<script src="js/data.js?v=4"></script>
-<script src="js/audio.js?v=4"></script>
-<script src="js/render_boss.js?v=4"></script>
-<script src="js/render_world.js?v=4"></script>
-<script src="js/boss_ai.js?v=4"></script>
-<script src="js/game.js?v=4"></script>
-<script>
-  (function() {
-    var miss = [];
-    if (!window.ROE_DATA) miss.push('data.js');
-    if (!window.ROE_AUDIO) miss.push('audio.js');
-    if (!window.ROE_RENDER_BOSS) miss.push('render_boss.js');
-    if (!window.ROE_RENDER_WORLD) miss.push('render_world.js');
-    if (!window.ROE_BOSS_AI) miss.push('boss_ai.js');
-    if (miss.length) {
-      window.__roeLog('MISSING: ' + miss.join(', '), '#7f1d1d');
-    } else if (!document.getElementById('roeErrBox')) {
-      window.__roeLog('ALL JS OK (no error found)', '#14532d');
-    }
-  })();
-</script>
-
+  <script src="js/data.js?v=4"></script>
+  <script src="js/audio.js?v=4"></script>
+  <script src="js/render_boss.js?v=4"></script>
+  <script src="js/render_world.js?v=4"></script>
+  <script src="js/boss_ai.js?v=4"></script>
+  <script src="js/game.js?v=4"></script>
 </body>
 </html>
