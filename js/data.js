@@ -1,16 +1,29 @@
-/* Roots of Ego V4 — Clean Single-Paste data.js */
+/* Roots of Ego V5 — Clean Single-Paste data.js */
 window.ROE_DATA = {
   world: {
     title: "ROOTS OF EGO",
     realmName: "The Abyssal Passage",
     summary: "Deep beneath the earth lies a dark vertical passage sealed by ancient roots. Every devil inside was born from human ego, fear, and ambition. Shatter the five outer gates to confront Vaelkor, the Supreme Gravity King waiting at the bottom."
   },
-  settings: { language: "en-US", useMp3VoiceFirst: false, enableRobotTts: false, blackoutSilenceMs: 800, chronoHealCooldown: 15 },
-  heroLines: { chronoHeal: "Hourglass... Halt! Rewind my wounds!" },
+  settings: {
+    language: "en-US",
+    useMp3VoiceFirst: false,
+    enableRobotTts: false,
+    blackoutSilenceMs: 800,
+    chronoHealCooldown: 15,
+    hammerCooldown: 8,
+    hammerDamage: 650,
+    hammerChargesByGate: { 4: 4, 5: 4, 6: 6 }
+  },
+  heroLines: {
+    chronoHeal: "Hourglass... Halt! Rewind my wounds!",
+    hammerHalf: "Thunder... Strike!",
+    hammerFull: "Rise, shadow... Fall beneath my thunder!"
+  },
   swords: [
     { id: 1, key: "breaker", name: "Breaker Blade", role: "Anti-Magic & Heavy Break", detail: "Reflects dark magic, shatters devil armor, and cuts through heavy chains.", unlockGate: 1, color: "#ff2e5b" },
-    { id: 2, key: "force", name: "Force Charge Blade", role: "Long-Range & Stun", detail: "Hold Attack to unleash a heavy crescent wave with high burst damage.", unlockGate: 1, color: "#fbbf24" },
-    { id: 3, key: "rift", name: "Rift Twin Blade", role: "High-Speed Combo", detail: "Rapid twin-slashes unlocked at Gate 3 for stun windows and fast bosses.", unlockGate: 3, color: "#c084fc" },
+    { id: 2, key: "rift", name: "Rift Twin Blade", role: "High-Speed Combo", detail: "Rapid twin-slashes unlocked at Gate 2 for fast combos and stun windows.", unlockGate: 2, color: "#c084fc" },
+    { id: 3, key: "hammer", name: "Thunder Hammer", role: "Lightning Smash (8s CD)", detail: "Hold Attack to dive-smash and strike the boss with sky lightning (650 DMG). Gate 4–5: 4 uses (Half Awakened). Gate 6: 6 uses (Full Awakening).", unlockGate: 4, color: "#ef4444" },
     { id: 4, key: "chrono", name: "Chrono Rapier", role: "Time Pause & Heal (15s)", detail: "Kronath's stolen clock blade. Hold Attack (15s cooldown) to pause time and rewind lost HP.", unlockGate: 5, color: "#67e8f9" }
   ],
   heroForms: [
