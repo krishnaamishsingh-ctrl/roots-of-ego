@@ -1,4 +1,4 @@
-/* Roots of Ego V4 — 6 Unique Moving AIs, Incantations, Anti-Spam & Vaelkor Chrono Seal + Heal */
+/* Roots of Ego V6 — 6 Unique AIs, Kronath 3s Heal & Vaelkor 3-Stage Chrono Seal (3/5/7s) */
 window.ROE_BOSS_AI = (() => {
   'use strict';
 
@@ -22,7 +22,11 @@ window.ROE_BOSS_AI = (() => {
       const pts = [];
       let cx = 130 + i * 205 + (Math.random() - 0.5) * 70, cy = 0;
       pts.push({ x: cx, y: cy });
-      for (let s = 0; s < 5; s++) { cx += (Math.random() - 0.5) * 85; cy += 62 + Math.random() * 52; pts.push({ x: cx, y: cy }); }
+      for (let s = 0; s < 5; s++) {
+        cx += (Math.random() - 0.5) * 85;
+        cy += 62 + Math.random() * 52;
+        pts.push({ x: cx, y: cy });
+      }
       game.skyCracks.push(pts);
     }
   }
@@ -65,23 +69,38 @@ window.ROE_BOSS_AI = (() => {
     }
   }
 
+  function startVaelkorSeal(env, stage) {
+    const { boss, game, AUDIO, hazards, projectiles, spawnParts, showBanner, bossSay } = env;
+    if (boss.hp <= 0) boss.hp = Math.max(1, Math.round(boss.maxHp * 0.10));
+    boss.chronoStage = stage; boss.chronoSealUsed = true; game.phase2 = true;
+    if (!game.skyCracks || !game.skyCracks.length) addSkyCracks(game);
+    hazards.length = 0; projectiles.length = 0;
+    game.gravityTimer = 0; game.gravityStrict = false;
+    const sealDurs = [0, 3.0, 5.0, 7.0], healPcts = [0, 0.30, 0.34, 0.40];
+    const holdSec = sealDurs[stage] || 3.0;
+    const healTotal = Math.round(boss.maxHp * (healPcts[stage] || 0.30));
+    boss.state = 'transform'; boss.pattern = 'chronoSeal';
+    boss.patternTimer = 1.85; boss.specialCooldown = 12.0;
+    boss.patternData = { stage, healTotal, healed: 0, healDur: holdSec, tickSound: 0.42, lineSaid: false };
+    game.impactFrameTimer = 0.28; game.shake = 22 + stage * 3;
+    game.flashAlpha = 0.6; game.flashColor = stage === 3 ? '#ff2e5b' : '#67e8f9';
+    if (AUDIO.playDemonRoar) AUDIO.playDemonRoar(0.9 + stage * 0.15);
+    else AUDIO.playIncantation('vaelkor');
+    spawnParts(boss.x, boss.y - 78, 36 + stage * 8, stage === 3 ? '#ff2e5b' : '#67e8f9', 480, 5, 0.78, 20);
+    const titles = ['', 'ETERNITY AWAKENS', 'WRATH AWAKENING', 'ROOT OF EGO — FINAL FORM'];
+    const subs = ['', '1ST CHRONO SEAL — 3 SEC FREEZE!', '2ND CHRONO SEAL — 5 SEC FREEZE!', '3RD CHRONO SEAL — 7 SEC FREEZE!'];
+    const lineKeys = ['', 'chronoSeal', 'chronoSeal2', 'chronoSeal3'];
+    showBanner(titles[stage] || titles[1], subs[stage] || subs[1], 2.5);
+    bossSay(lineKeys[stage] || 'chronoSeal', 4.8, true);
+  }
+
   function checkThresholds(env) {
-    const { boss, game, AUDIO, hazards, projectiles, spawnParts, showBanner, bossSay, addText, clamp } = env;
+    const { boss, game, AUDIO, spawnParts, showBanner, bossSay, addText, clamp } = env;
     if (boss.state === 'dying') return;
     const pct = boss.hp / boss.maxHp;
 
-    if (boss.id === 'vaelkor' && !boss.chronoSealUsed && pct <= 0.22) {
-      if (boss.hp <= 0) boss.hp = Math.max(1, Math.round(boss.maxHp * 0.08));
-      boss.chronoSealUsed = true; game.phase2 = true;
-      if (!game.skyCracks || !game.skyCracks.length) addSkyCracks(game);
-      hazards.length = 0; projectiles.length = 0; game.gravityTimer = 0; game.gravityStrict = false;
-      boss.state = 'transform'; boss.pattern = 'chronoSeal'; boss.patternTimer = 1.85; boss.specialCooldown = 12.0;
-      boss.patternData = { healTotal: Math.round(boss.maxHp * 0.30), healed: 0, healDur: 2.8, tickSound: 0.35, lineSaid: false };
-      game.impactFrameTimer = 0.28; game.shake = 22; game.flashAlpha = 0.58; game.flashColor = '#67e8f9';
-      AUDIO.playIncantation('vaelkor');
-      spawnParts(boss.x, boss.y - 78, 36, '#67e8f9', 460, 5, 0.75, 20);
-      showBanner('ETERNITY AWAKENS', 'VAELKOR CALLS HIS HIDDEN TIME MAGIC!', 2.4);
-      bossSay('chronoSeal', 4.8, true);
+    if (boss.id === 'vaelkor' && (boss.chronoStage || 0) < 3 && boss.pattern !== 'chronoSeal' && boss.pattern !== 'chronoHeal' && pct <= 0.22) {
+      startVaelkorSeal(env, (boss.chronoStage || 0) + 1);
       return;
     }
 
@@ -96,14 +115,15 @@ window.ROE_BOSS_AI = (() => {
       AUDIO.playIncantation('morveth'); spawnAuraBurst(env, '#84cc16', 270); AUDIO.playCurseHex();
       showBanner('DECAY DOMAIN', 'AURA ROT INTENSIFIES — AVOID POOLS!', 2.8); bossSay('phase2', 4.2, true);
     } else if (boss.id === 'kronath' && !boss.rewindUsed && pct <= 0.30) {
+      if (boss.hp <= 0) boss.hp = Math.max(1, Math.round(boss.maxHp * 0.12));
       boss.rewindUsed = true; game.phase2 = true;
-      const heal = Math.round(boss.maxHp * 0.24);
-      boss.hp = Math.min(boss.maxHp, boss.hp + heal); boss.displayHpTrail = boss.hp;
       boss.x = clamp(env.hero.x > 640 ? 220 : 1040, 120, 1140);
-      game.timeFreezeTimer = 0.85; game.bossHealFxTimer = 1.6; game.flashAlpha = 0.55; game.flashColor = '#67e8f9';
+      boss.state = 'transform'; boss.pattern = 'kronathHeal'; boss.patternTimer = 3.0;
+      boss.patternData = { healTotal: Math.round(boss.maxHp * 0.24), healed: 0, healDur: 3.0, tickSound: 0.45 };
+      game.timeFreezeTimer = 0.85; game.bossHealFxTimer = 3.0; game.flashAlpha = 0.55; game.flashColor = '#67e8f9';
       AUDIO.playIncantation('kronath'); AUDIO.playTimeRewind();
-      addText(boss.x, boss.y - 200, `+${heal} REWIND`, '#fde047', 28);
-      showBanner('REVERSED DIAL', 'KRONATH REWINDS HIS WOUNDS!', 2.8); bossSay('rewind', 4.2, true);
+      addText(boss.x, boss.y - 200, 'REWINDING...', '#fde047', 26);
+      showBanner('REVERSED DIAL', 'KRONATH REWINDS HIS WOUNDS (3 SEC)!', 2.8); bossSay('rewind', 4.2, true);
     } else if (boss.id === 'dravos') {
       if (boss.powerLevel === 0 && pct <= 0.68) {
         boss.powerLevel = 1; boss.state = 'transform'; boss.pattern = null; boss.patternTimer = 1.25;
@@ -151,8 +171,25 @@ window.ROE_BOSS_AI = (() => {
       if (boss.powerLevel >= 1 && boss.orbCooldown <= 0) { boss.orbCooldown = 7.2; return 'dravosBoulders'; }
       return (d < 260 && Math.random() < 0.58) ? 'dravosShoveCombo' : 'dravosOrb';
     }
-    if (boss.specialCooldown <= 0) { boss.specialCooldown = game.phase2 ? 13.8 : 16.5; return 'gravityMagic'; }
+    const lv = boss.chronoStage || 0;
+    if (boss.specialCooldown <= 0) { boss.specialCooldown = lv >= 2 ? 12.5 : (game.phase2 ? 13.8 : 16.5); return 'gravityMagic'; }
     const r = Math.random();
+    if (lv >= 3) {
+      if (r < 0.24) return 'vaelkorRootEruption';
+      if (r < 0.48) return 'vaelkorRealitySever';
+      if (r < 0.68) return 'vaelkorSupernova';
+      if (r < 0.80) return 'vaelkorSkySpears';
+      if (r < 0.90) return 'vaelkorEclipseSlash';
+      return 'vaelkorOrbs';
+    }
+    if (lv === 2) {
+      if (r < 0.25) return 'vaelkorSkySpears';
+      if (r < 0.48) return 'vaelkorSoulChains';
+      if (r < 0.70) return 'vaelkorEclipseSlash';
+      if (r < 0.82) return 'vaelkorBeam';
+      if (r < 0.92) return 'vaelkorOrbs';
+      return 'vaelkorVortex';
+    }
     if (r < 0.24) return 'vaelkorVortex';
     if (r < 0.48) return 'vaelkorMeteors';
     if (r < 0.68) return 'vaelkorBeam';
@@ -163,7 +200,7 @@ window.ROE_BOSS_AI = (() => {
   function startPattern(env, name) {
     const { boss, hero, game, hazards, AUDIO, GROUND_Y, clamp, bossSay, showBanner } = env;
     boss.pattern = name; boss.state = 'telegraph'; boss.alpha = 1;
-    const p2 = !!game.phase2, dir = hero.x >= boss.x ? 1 : -1;
+    const p2 = !!game.phase2, lv = boss.chronoStage || 0, dir = hero.x >= boss.x ? 1 : -1;
     boss.facing = dir;
 
     if (name === 'vexDaggers') {
@@ -220,6 +257,38 @@ window.ROE_BOSS_AI = (() => {
       for (let i = 0; i < boss.patternData.count; i++) {
         hazards.push({ kind: 'boulder', x: clamp(hero.x + (i - 1) * 145, 120, 1140), y: 170 - (i % 2) * 35, vx: 0, vy: 0, radius: 28, hover: 0.72 + i * 0.22, life: 4.5, hit: false });
       }
+    } else if (name === 'vaelkorSkySpears') {
+      const count = lv >= 3 ? 5 : 4;
+      boss.patternData = { count, spawned: 0, tick: 0.08 }; boss.patternTimer = count * 0.24 + 0.95;
+      boss.handL.targetY = 165; boss.handR.targetY = 165;
+      showBanner('DEMONIC SKY SPEARS', 'DARK PORTALS OPEN ABOVE!', 1.5);
+    } else if (name === 'vaelkorSoulChains') {
+      boss.patternData = { fired: false }; boss.patternTimer = 1.65;
+      const hy = clamp(hero.y - 42, 220, GROUND_Y - 35);
+      hazards.push({ kind: 'soulChain', x1: -20, y1: GROUND_Y - 40, x2: 1300, y2: clamp(hy - 185, 120, 380), telegraph: 0.78, maxTele: 0.78, firing: false, life: 1.48, maxLife: 1.48, hit: false, width: 20 });
+      hazards.push({ kind: 'soulChain', x1: -20, y1: clamp(hy - 190, 110, 370), x2: 1300, y2: GROUND_Y - 36, telegraph: 0.78, maxTele: 0.78, firing: false, life: 1.48, maxLife: 1.48, hit: false, width: 20 });
+      hazards.push({ kind: 'soulChain', x1: clamp(hero.x - 165, 80, 1060), y1: -20, x2: clamp(hero.x + 150, 160, 1200), y2: GROUND_Y + 20, telegraph: 0.82, maxTele: 0.82, firing: false, life: 1.52, maxLife: 1.52, hit: false, width: 20 });
+      if (lv >= 3) hazards.push({ kind: 'soulChain', x1: -20, y1: clamp(hy - 115, 175, 420), x2: 1300, y2: clamp(hy + 12, 240, GROUND_Y - 24), telegraph: 0.88, maxTele: 0.88, firing: false, life: 1.58, maxLife: 1.58, hit: false, width: 20 });
+      if (AUDIO.playSoulChains) AUDIO.playSoulChains();
+      showBanner('SOUL CHAINS', 'DASH TO THE OPEN GAPS!', 1.5);
+    } else if (name === 'vaelkorEclipseSlash') {
+      boss.patternData = { shots: lv >= 3 ? 2 : 1, tick: 0.14 }; boss.patternTimer = lv >= 3 ? 1.35 : 0.95;
+      boss.weaponAngle = -1.08; game.flashAlpha = 0.25; game.flashColor = '#ff2e5b';
+    } else if (name === 'vaelkorRootEruption') {
+      boss.patternData = { count: 6, spawned: 0, tick: 0.05 }; boss.patternTimer = 2.05;
+      if (AUDIO.playDemonRoar) AUDIO.playDemonRoar(1.1);
+      showBanner('ABYSSAL ROOT ERUPTION', 'WATCH THE CRACKS — JUMP / FLY!', 1.8);
+    } else if (name === 'vaelkorRealitySever') {
+      boss.patternData = { cutCount: 5, spawned: 0, tick: 0.05 }; boss.patternTimer = 1.95;
+      game.impactFrameTimer = 0.12; game.flashAlpha = 0.34; game.flashColor = '#c084fc';
+      if (AUDIO.playRealitySever) AUDIO.playRealitySever();
+      showBanner('REALITY SEVER', 'SPACE IS SPLITTING — EVADE THE CRACKS!', 1.7);
+    } else if (name === 'vaelkorSupernova') {
+      const sx = clamp((hero.x + boss.x) * 0.5, 320, 740), sy = GROUND_Y - 195;
+      boss.patternData = { sx, sy }; boss.patternTimer = 2.05;
+      hazards.push({ kind: 'supernova', x: sx, y: sy, r: 28, maxR: 365, charge: 1.25, maxCharge: 1.25, exploded: false, life: 1.98, maxLife: 1.98, hit: false, pull: 285 });
+      if (AUDIO.playSupernova) AUDIO.playSupernova();
+      showBanner('SINGULARITY SUPERNOVA', 'DASH AWAY BEFORE DETONATION!', 1.8);
     } else if (name === 'vaelkorVortex') {
       boss.patternData = { tick: 0.85 }; boss.patternTimer = 0.45; AUDIO.playVortexHum();
       hazards.push({ kind: 'vortex', x: clamp(hero.x + 220, 420, 860), y: GROUND_Y - 125, r: 195, life: 3.1, pull: 240 });
@@ -450,32 +519,31 @@ window.ROE_BOSS_AI = (() => {
     const pd = boss.patternData;
     boss.baseX = 870 + Math.sin(game.time * 0.42) * 95;
     if (boss.pattern === 'chronoHeal') {
-      boss.jawOpenTarget = 0.5;
-      boss.weaponAngle = lerp(boss.weaponAngle !== undefined ? boss.weaponAngle : -1.65, -2.18, dt * 3);
+      boss.jawOpenTarget = 0.55; boss.weaponAngle = lerp(boss.weaponAngle !== undefined ? boss.weaponAngle : -1.65, -2.18, dt * 3);
       boss.handL.targetX = boss.x - 165; boss.handL.targetY = boss.y - 98;
       boss.handR.targetX = boss.x + 175; boss.handR.targetY = boss.y - 24;
       boss.patternTimer -= dt;
-      if (!pd.lineSaid && boss.patternTimer <= pd.healDur + 0.15) {
-        pd.lineSaid = true; bossSay('chronoHeal', 3.4, true);
-        addText(boss.x, boss.y - 220, `+${pd.healTotal} REWIND`, '#67e8f9', 28);
-      }
-      if (pd.healed < pd.healTotal && boss.patternTimer > 0.35) {
+      if (!pd.lineSaid) { pd.lineSaid = true; bossSay('chronoHeal', 3.4, true); addText(boss.x, boss.y - 220, `+${pd.healTotal} REWIND`, '#67e8f9', 28); }
+      if (pd.healed < pd.healTotal && boss.patternTimer > 0.05) {
         const add = Math.min(pd.healTotal - pd.healed, (pd.healTotal / pd.healDur) * dt);
         pd.healed += add; boss.hp = Math.min(boss.maxHp, boss.hp + add); boss.displayHpTrail = boss.hp;
-        pd.tickSound -= dt;
-        if (pd.tickSound <= 0) { pd.tickSound = 0.46; AUDIO.playClockTick(); spawnParts(boss.x, boss.y - 78, 5, '#67e8f9', 180, 3.5, 0.45, -90); }
+        if ((pd.tickSound -= dt) <= 0) { pd.tickSound = 0.48; AUDIO.playClockTick(); spawnParts(boss.x, boss.y - 78, 5, pd.stage === 3 ? '#ff2e5b' : '#67e8f9', 180, 3.5, 0.45, -90); }
       }
       if (boss.patternTimer <= 0) {
+        const st = pd.stage || boss.chronoStage || 1;
         boss.hp = Math.round(boss.hp); boss.displayHpTrail = boss.hp;
-        game.chronoSealTimer = 0; game.bossHealFxTimer = 0;
-        game.flashAlpha = 0.48; game.flashColor = '#fde047'; game.shake = 16;
-        AUDIO.playCrack(0, 1.0); spawnAuraBurst(env, '#67e8f9', 260);
-        showBanner('CHRONO SEAL SHATTERED', 'FINISH VAELKOR NOW!', 2.2);
-        boss.state = 'idle'; boss.pattern = null; boss.jawOpenTarget = 0; boss.cooldown = 1.2; boss.specialCooldown = 12.0;
+        game.chronoSealTimer = 0; game.bossHealFxTimer = 0; hero.egoSwordBonus = st * 10;
+        if (AUDIO.playEgoSurge) AUDIO.playEgoSurge(st);
+        addText(hero.x, hero.y - 108, `EGO SURGE +${hero.egoSwordBonus} SWORD`, '#fde047', 22);
+        const bt = ['', 'CHRONO SEAL SHATTERED', 'WRATH FORM UNLEASHED', 'FINAL FORM — NO MORE HEALS'];
+        const bs = ['', 'SWORD +10 DMG! PUSH ON!', 'SWORD +20 DMG — NEW POWERS!', 'SWORD +30 DMG — FINISH HIM!'];
+        game.flashAlpha = 0.52; game.flashColor = st === 3 ? '#ff2e5b' : '#fde047'; game.shake = 18;
+        AUDIO.playCrack(0, 1.0); spawnAuraBurst(env, st === 3 ? '#ff2e5b' : '#67e8f9', 270);
+        showBanner(bt[st] || bt[1], bs[st] || bs[1], 2.8);
+        boss.state = 'idle'; boss.pattern = null; boss.jawOpenTarget = 0; boss.cooldown = 1.15; boss.specialCooldown = 11.5;
       }
       return;
     }
-
     if (boss.state === 'idle') {
       boss.weaponAngle = lerp(boss.weaponAngle !== undefined ? boss.weaponAngle : -2.38, -2.38 + Math.sin(game.time * 1.4) * 0.08, dt * 5);
       boss.handL.targetX = boss.x - 195 + Math.sin(game.time * 1.5) * 16; boss.handL.targetY = boss.y + 15 + Math.cos(game.time * 2.1) * 18;
@@ -483,7 +551,40 @@ window.ROE_BOSS_AI = (() => {
       boss.cooldown -= dt; if (boss.cooldown <= 0) startPattern(env, pickNextPattern(env)); return;
     }
     boss.patternTimer -= dt;
-    if (boss.pattern === 'vaelkorVortex') {
+    if (boss.pattern === 'vaelkorSkySpears') {
+      if ((pd.tick -= dt) <= 0 && pd.spawned < pd.count) {
+        pd.tick = 0.24; const tx = clamp(hero.x + (pd.spawned - (pd.count - 1) * 0.5) * 135, 95, 1120), sx = tx + (pd.spawned % 2 === 0 ? 130 : -130), sy = 76 + (pd.spawned % 2) * 28;
+        const a = Math.atan2(GROUND_Y - sy, tx - sx);
+        hazards.push({ kind: 'skySpear', sx, sy, tx, ty: GROUND_Y, x: sx, y: sy, vx: Math.cos(a) * 1040, vy: Math.sin(a) * 1040, angle: a, telegraph: 0.56, maxTele: 0.56, launched: false, life: 1.45, hit: false, radius: 22 });
+        pd.spawned++;
+      }
+      if (boss.patternTimer <= 0) { boss.state = 'idle'; boss.cooldown = 1.1; }
+    } else if (boss.pattern === 'vaelkorSoulChains' || boss.pattern === 'vaelkorSupernova') {
+      if (boss.patternTimer <= 0) { boss.state = 'idle'; boss.cooldown = 1.15; }
+    } else if (boss.pattern === 'vaelkorEclipseSlash') {
+      if ((pd.tick -= dt) <= 0 && pd.shots > 0) {
+        pd.tick = 0.42; pd.shots--; boss.weaponAngle = -0.35; if (AUDIO.playEclipseSlash) AUDIO.playEclipseSlash();
+        const sx = boss.x - 120, sy = clamp(hero.y - 54, 240, GROUND_Y - 56), a = Math.atan2((hero.y - 44) - sy, hero.x - sx);
+        hazards.push({ kind: 'eclipseSlash', x: sx, y: sy, vx: Math.cos(a) * 650, vy: Math.sin(a) * 650, angle: a, len: 185, cross: pd.shots === 0, life: 1.9, maxLife: 1.9, hit: false });
+      }
+      if (boss.patternTimer <= 0) { boss.state = 'idle'; boss.cooldown = 1.1; }
+    } else if (boss.pattern === 'vaelkorRootEruption') {
+      if ((pd.tick -= dt) <= 0 && pd.spawned < pd.count) {
+        pd.tick = 0.16; const spots = [170, 360, 560, 760, 960];
+        const rx = pd.spawned === 0 ? clamp(hero.x, 120, 1080) : clamp(spots[(pd.spawned - 1) % spots.length] + (Math.random() - 0.5) * 60, 100, 1140);
+        hazards.push({ kind: 'abyssRoot', x: rx, width: 54, height: 0, maxH: 360 + (pd.spawned % 2) * 95, telegraph: 0.68, maxTele: 0.68, erupting: false, life: 1.72, maxLife: 1.72, hit: false, tilt: (Math.random() - 0.5) * 0.22 });
+        pd.spawned++;
+      }
+      if (boss.patternTimer <= 0) { boss.state = 'idle'; boss.cooldown = 1.15; }
+    } else if (boss.pattern === 'vaelkorRealitySever') {
+      if ((pd.tick -= dt) <= 0 && pd.spawned < pd.cutCount) {
+        pd.tick = 0.12; const angs = [-0.55, 0.52, 0.08, -1.05, 1.02];
+        const cx = clamp(hero.x + (pd.spawned === 0 ? 0 : (Math.random() - 0.5) * 380), 140, 1040), cy = clamp(hero.y - 68 + (pd.spawned === 0 ? 0 : (Math.random() - 0.5) * 180), 190, GROUND_Y - 40);
+        hazards.push({ kind: 'realityCrack', x: cx, y: cy, angle: angs[pd.spawned % angs.length], len: 310 + (pd.spawned % 2) * 75, telegraph: 0.85, maxTele: 0.85, triggered: false, life: 1.48, hit: false });
+        pd.spawned++;
+      }
+      if (boss.patternTimer <= 0) { boss.state = 'idle'; boss.cooldown = 1.15; }
+    } else if (boss.pattern === 'vaelkorVortex') {
       if (boss.patternTimer <= 0 && boss.state === 'telegraph') { boss.state = 'executing'; boss.patternTimer = 2.4; hazards.push({ kind: 'meteor', x: clamp(hero.x, 120, 1080), y: -80, vx: -60, vy: 560, hit: false, life: 2.5 }); }
       else if (boss.state === 'executing' && boss.patternTimer <= 0) { boss.state = 'idle'; boss.cooldown = 1.15; }
     } else if (boss.pattern === 'vaelkorMeteors') {
@@ -495,8 +596,7 @@ window.ROE_BOSS_AI = (() => {
     } else if (boss.pattern === 'vaelkorClawSpikes') {
       if (boss.state === 'telegraph' && boss.patternTimer <= 0) { boss.state = 'executing'; boss.patternTimer = pd.execDur; }
       else if (boss.state === 'executing') {
-        const p = 1 - clamp(boss.patternTimer / pd.execDur, 0, 1);
-        boss.weaponAngle = lerp(-2.38, -0.55, p);
+        const p = 1 - clamp(boss.patternTimer / pd.execDur, 0, 1); boss.weaponAngle = lerp(-2.38, -0.55, p);
         boss.handL.x = pd.slamX; boss.handL.y = lerp(175, GROUND_Y - 26, p * p); boss.handL.targetX = boss.handL.x; boss.handL.targetY = boss.handL.y;
         if (!pd.slammed && p >= 0.9) {
           pd.slammed = true; AUDIO.playSlam(); game.shake = 20; floorCracks.push({ x: pd.slamX, width: 175, life: 6.5 });
@@ -516,15 +616,14 @@ window.ROE_BOSS_AI = (() => {
       boss.jawOpenTarget = 0.92;
       if (boss.state === 'telegraph' && boss.patternTimer <= 0) { boss.state = 'executing'; boss.patternTimer = 4.9; triggerGravityCrush(env, 4.9, true); }
       else if (boss.state === 'executing') {
-        pd.debrisTick -= dt;
-        if (pd.debrisTick <= 0) { pd.debrisTick = game.phase2 ? 0.78 : 0.98; hazards.push({ kind: 'debrisColumn', x: clamp(hero.x + (Math.random() - 0.5) * 200, 110, 1120), y: -90, vy: 0, width: 58, telegraph: 0.72, falling: false, hit: false }); }
+        if ((pd.debrisTick -= dt) <= 0) { pd.debrisTick = game.phase2 ? 0.78 : 0.98; hazards.push({ kind: 'debrisColumn', x: clamp(hero.x + (Math.random() - 0.5) * 200, 110, 1120), y: -90, vy: 0, width: 58, telegraph: 0.72, falling: false, hit: false }); }
         if (boss.patternTimer <= 0) { boss.state = 'idle'; boss.jawOpenTarget = 0; boss.cooldown = 1.3; }
       }
     }
   }
 
   function update(dt, env) {
-    const { boss, hero, game, AUDIO, GROUND_Y, clamp, lerp, spawnParts, showBanner } = env;
+    const { boss, hero, game, AUDIO, GROUND_Y, clamp, lerp, spawnParts, addText, showBanner } = env;
     if (boss.displayHpTrail > boss.hp) boss.displayHpTrail = Math.max(boss.hp, boss.displayHpTrail - 460 * dt);
     ['hitFlash', 'armorBreakTimer', 'burstCooldown', 'specialCooldown', 'orbCooldown', 'trickLineCd'].forEach(k => { if (boss[k] > 0) boss[k] -= dt; });
     if (boss.burstHits > 0 && boss.burstCooldown <= 0) boss.burstDecay = (boss.burstDecay || 1.2) - dt;
@@ -533,26 +632,30 @@ window.ROE_BOSS_AI = (() => {
     else if (boss.state !== 'transform' && boss.pattern !== 'gravityMagic' && boss.pattern !== 'chronoHeal') boss.jawOpenTarget = 0;
     boss.jawOpen = lerp(boss.jawOpen, boss.jawOpenTarget, clamp(dt * 12, 0, 1));
     if (boss.state === 'dying') { boss.jawOpenTarget = 1.0; if (Math.random() < 0.45) spawnParts(boss.x + (Math.random() - 0.5) * 160, boss.y - 80 + (Math.random() - 0.5) * 140, 3, '#ff2e5b', 220, 4, 0.5, -40); return; }
-
-    if (boss.state === 'stunned') {
-      boss.vx = 0; boss.patternTimer -= dt; if (boss.patternTimer <= 0) { boss.state = 'idle'; boss.cooldown = 0.85; }
-    } else if (boss.state === 'transform') {
-      boss.vx = 0; boss.jawOpenTarget = 1.0; boss.patternTimer -= dt;
-      if (boss.pattern === 'chronoSeal') {
-        boss.weaponAngle = lerp(boss.weaponAngle !== undefined ? boss.weaponAngle : -2.38, -1.65, dt * 5);
-        boss.handL.targetX = boss.x - 165; boss.handL.targetY = boss.y - 98;
-      }
-      if (boss.patternTimer <= 0) {
-        if (boss.pattern === 'chronoSeal') {
-          boss.pattern = 'chronoHeal'; boss.state = 'executing';
-          boss.patternTimer = boss.patternData.healDur + 0.6;
-          game.chronoSealTimer = boss.patternData.healDur + 0.6;
-          game.bossHealFxTimer = boss.patternData.healDur + 0.3;
-          game.flashAlpha = 0.62; game.flashColor = '#67e8f9'; game.shake = 20;
-          AUDIO.playChronoSphere(); showBanner('CHRONO SEAL', 'TIME FROZEN — VAELKOR IS HEALING!', 3.2);
-          spawnParts(hero.x, hero.y - 44, 24, '#67e8f9', 320, 4, 0.55, 0);
-        } else if (boss.pattern === 'gravityMagic') { boss.state = 'telegraph'; boss.patternTimer = 0.15; }
-        else { boss.state = 'idle'; boss.jawOpenTarget = 0; boss.cooldown = 0.85; }
+    if (boss.state === 'stunned') { boss.vx = 0; boss.patternTimer -= dt; if (boss.patternTimer <= 0) { boss.state = 'idle'; boss.cooldown = 0.85; } }
+    else if (boss.state === 'transform') {
+      boss.vx = 0; boss.patternTimer -= dt;
+      if (boss.pattern === 'kronathHeal') {
+        const pd = boss.patternData;
+        if (pd.healed < pd.healTotal && boss.patternTimer > 0.05) {
+          const add = Math.min(pd.healTotal - pd.healed, (pd.healTotal / pd.healDur) * dt);
+          pd.healed += add; boss.hp = Math.min(boss.maxHp, boss.hp + add); boss.displayHpTrail = boss.hp;
+          if ((pd.tickSound -= dt) <= 0) { pd.tickSound = 0.45; AUDIO.playClockTick(); spawnParts(boss.x, boss.y - 125, 6, '#67e8f9', 180, 3.5, 0.45, -80); }
+        }
+        if (boss.patternTimer <= 0) { boss.hp = Math.round(boss.hp); boss.displayHpTrail = boss.hp; game.bossHealFxTimer = 0; AUDIO.playCrack(0, 0.72); addText(boss.x, boss.y - 210, `+${pd.healTotal} REWIND`, '#fde047', 26); boss.state = 'idle'; boss.pattern = null; boss.cooldown = 0.95; }
+      } else {
+        boss.jawOpenTarget = 1.0;
+        if (boss.pattern === 'chronoSeal') { boss.weaponAngle = lerp(boss.weaponAngle !== undefined ? boss.weaponAngle : -2.38, -1.65, dt * 5); boss.handL.targetX = boss.x - 165; boss.handL.targetY = boss.y - 98; }
+        if (boss.patternTimer <= 0) {
+          if (boss.pattern === 'chronoSeal') {
+            const pd = boss.patternData; boss.pattern = 'chronoHeal'; boss.state = 'executing';
+            boss.patternTimer = pd.healDur; game.chronoSealTimer = pd.healDur; game.bossHealFxTimer = pd.healDur;
+            game.flashAlpha = 0.62; game.flashColor = pd.stage === 3 ? '#ff2e5b' : '#67e8f9'; game.shake = 20;
+            AUDIO.playChronoSphere(pd.healDur); showBanner(`CHRONO SEAL ${pd.stage}/3`, `FROZEN ${pd.healDur}s — VAELKOR IS HEALING!`, 3.0);
+            spawnParts(hero.x, hero.y - 44, 24, pd.stage === 3 ? '#ff2e5b' : '#67e8f9', 320, 4, 0.55, 0);
+          } else if (boss.pattern === 'gravityMagic') { boss.state = 'telegraph'; boss.patternTimer = 0.15; }
+          else { boss.state = 'idle'; boss.jawOpenTarget = 0; boss.cooldown = 0.85; }
+        }
       }
     } else {
       boss.facing = hero.x >= boss.x ? 1 : -1;
