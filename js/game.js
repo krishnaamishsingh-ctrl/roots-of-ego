@@ -1,4 +1,4 @@
-/* Roots of Ego V6 — Complete Core Loop, 10x Hammer, Sword Surge, V6 Hazards & Crash Fixes */
+/* Roots of Ego V7 — Restored Scarf/Hammer SFX/Dive-Smash, 10x Hammer, ChronoMax & Crash Fixes */
 (() => {
   'use strict';
 
@@ -47,10 +47,10 @@
     state: 'title', time: 0, battleTime: 0, hitStop: 0, shake: 0, camZoom: 1,
     flashAlpha: 0, flashColor: '#ff2e5b', speedLinesAlpha: 0, phase2: false,
     gravityTimer: 0, gravityStrict: false, curseWorldTimer: 0, timeFreezeTimer: 0,
-    chronoSealTimer: 0, chronoHealFxTimer: 0, bossHealFxTimer: 0, heroTimePauseTimer: 0,
+    chronoSealTimer: 0, chronoSealMax: 0, chronoHealFxTimer: 0, bossHealFxTimer: 0, heroTimePauseTimer: 0,
     impactFrameTimer: 0, eventBannerTimer: 0, subtitleTimer: 0,
     combo: 0, comboTimer: 0, maxCombo: 0, parries: 0, totalDamage: 0,
-    skyCracks: [], activeBossData: DATA.bosses[0]
+    skyCracks: [], activeBossData: DATA.bosses[0], _sfxCtx: null
   };
 
   const hero = {
@@ -82,21 +82,24 @@
   };
 
   const titleBoss = {
-    id: 'vaelkor', x: 825, y: 392, facing: -1, alpha: 0.94, hitFlash: 0, jawOpen: 0.16,
-    speakRingTimer: 0, weaponAngle: -2.25, chronoStage: 2, phase2: true,
+    id: 'vaelkor', x: 825, y: 392, facing: -1, alpha: 0.94, hitFlash: 0, jawOpen: 0.12,
+    speakRingTimer: 0, weaponAngle: -2.3, chronoStage: 1, phase2: true,
     handL: { x: 635, y: 405 }, handR: { x: 1005, y: 396 }
   };
 
   const particles = [], slashes = [], projectiles = [], hazards = [], floatTexts = [], floorCracks = [];
-  const ambientEmbers = Array.from({ length: 42 }, () => ({
-    x: Math.random() * ARENA_W, y: Math.random() * ARENA_H,
-    vx: -16 - Math.random() * 22, vy: -24 - Math.random() * 42,
-    size: 1.2 + Math.random() * 2.5, alpha: 0.25 + Math.random() * 0.55,
-    color: Math.random() < 0.72 ? '#ff2e5b' : '#c084fc'
-  }));
+  const ambientEmbers = Array.from({ length: 42 }, () => {
+    const isCrimson = Math.random() < 0.72;
+    return {
+      x: Math.random() * ARENA_W, y: Math.random() * ARENA_H,
+      vx: -16 - Math.random() * 22, vy: -24 - Math.random() * 42,
+      size: 1.2 + Math.random() * 2.4, alpha: 0.24 + Math.random() * 0.56,
+      hue: isCrimson ? 'crimson' : 'violet', color: isCrimson ? '#ff2e5b' : '#c084fc'
+    };
+  });
 
   let viewScale = 1, originX = 0, originY = 0, cssW = window.innerWidth, cssH = window.innerHeight, dpr = 1;
-  let lastJoyLbl = 'MOVE', lastAtkSub = 'BREAKER', victoryTimer = null;
+  let lastJoyLbl = 'MOVE', lastAtkSub = 'BREAKER', localMuted = false, victoryTimer = null;
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
   const lerp = (a, b, t) => a + (b - a) * t;
   const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
@@ -125,7 +128,7 @@
     syncHudDisplay();
   }
   window.addEventListener('resize', resizeCanvas); resizeCanvas();
-  /* Input Handling, UI Helpers & Audio Bridges */
+  /* Input, UI Helpers & Restored Original Heavy Thunder Hammer SFX */
   const keys = Object.create(null), joy = { id: null, x: 0, y: 0, active: false }, atkPtrs = new Set();
   let touchAttack = false, attackHeld = false, prevAttackHeld = false;
   const getMoveX = () => (Math.abs(joy.x) > 0.16 ? joy.x : ((keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0)));
@@ -189,7 +192,7 @@
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-  const updateMuteIcon = (m) => { ui.muteBtn.textContent = m ? '🔇' : '🔊'; };
+  const updateMuteIcon = (m) => { localMuted = !!m; ui.muteBtn.textContent = m ? '🔇' : '🔊'; };
   const showBanner = (t, s, d = 2.4) => {
     ui.evTitle.textContent = t; ui.evSub.textContent = s;
     ui.evBanner.classList.add('visible'); game.eventBannerTimer = d;
@@ -216,6 +219,35 @@
         size: size * (0.6 + Math.random() * 0.8), life: life * (0.6 + Math.random() * 0.6), maxLife: life, grav
       });
     }
+  }
+
+  function playThunderHammerSfx(full) {
+    if (localMuted) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!game._sfxCtx) game._sfxCtx = new AC();
+      const ac = game._sfxCtx; if (ac.state === 'suspended') ac.resume();
+      const now = ac.currentTime;
+      const slam = (offset, peak) => {
+        const osc = ac.createOscillator(), og = ac.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(118, now + offset); osc.frequency.exponentialRampToValueAtTime(26, now + offset + 0.45);
+        og.gain.setValueAtTime(peak, now + offset); og.gain.exponentialRampToValueAtTime(0.001, now + offset + (full ? 0.68 : 0.46));
+        osc.connect(og); og.connect(ac.destination); osc.start(now + offset); osc.stop(now + offset + (full ? 0.72 : 0.5));
+        const dur = full ? 1.25 : 0.78, len = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, len, ac.sampleRate), ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.35);
+        const ns = ac.createBufferSource(), flt = ac.createBiquadFilter(), ng = ac.createGain();
+        ns.buffer = buf; flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(full ? 3200 : 2100, now + offset); flt.frequency.exponentialRampToValueAtTime(160, now + offset + dur);
+        ng.gain.setValueAtTime(full ? 0.72 : 0.46, now + offset); ng.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+        ns.connect(flt); flt.connect(ng); ng.connect(ac.destination); ns.start(now + offset);
+      };
+      slam(0, full ? 0.85 : 0.62);
+      const ping = ac.createOscillator(), pg = ac.createGain();
+      ping.type = 'sawtooth'; ping.frequency.setValueAtTime(420, now); ping.frequency.exponentialRampToValueAtTime(95, now + 0.14);
+      pg.gain.setValueAtTime(0.24, now); pg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      ping.connect(pg); pg.connect(ac.destination); ping.start(now); ping.stop(now + 0.18);
+      if (full) slam(0.15, 0.7);
+    } catch (_) {}
   }
   /* Weapons, Gate Map, Start Gate & Hero Active Moves */
   const updateSwordHUD = () => {
@@ -278,9 +310,10 @@
     const chronoGate = (SWORD_INFO[4] && SWORD_INFO[4].unlockGate) || 5;
     game.activeBossData = bData; game.state = 'playing'; game.battleTime = 0; game.hitStop = 0; game.shake = 10; game.camZoom = 1;
     game.flashAlpha = 0; game.speedLinesAlpha = 0; game.phase2 = false; game.gravityTimer = 0; game.gravityStrict = false;
-    game.curseWorldTimer = 0; game.timeFreezeTimer = 0; game.chronoSealTimer = 0; game.chronoHealFxTimer = 0;
-    game.bossHealFxTimer = 0; game.heroTimePauseTimer = 0; game.impactFrameTimer = 0; game.eventBannerTimer = 0;
-    game.subtitleTimer = 0; game.combo = 0; game.comboTimer = 0; game.maxCombo = 0; game.parries = 0; game.totalDamage = 0; game.skyCracks = [];
+    game.curseWorldTimer = 0; game.timeFreezeTimer = 0; game.chronoSealTimer = 0; game.chronoSealMax = 0;
+    game.chronoHealFxTimer = 0; game.bossHealFxTimer = 0; game.heroTimePauseTimer = 0; game.impactFrameTimer = 0;
+    game.eventBannerTimer = 0; game.subtitleTimer = 0; game.combo = 0; game.comboTimer = 0; game.maxCombo = 0;
+    game.parries = 0; game.totalDamage = 0; game.skyCracks = [];
 
     hero.x = 240; hero.y = GROUND_Y; hero.vx = 0; hero.vy = 0; hero.facing = 1;
     hero.maxHp = 120 + adapt.hp; hero.hp = hero.maxHp; hero.maxAura = 100 + adapt.aura; hero.aura = hero.maxAura;
@@ -289,7 +322,8 @@
     hero.unlockedSwords = { 1: true, 2: bData.gate >= riftGate, 3: bData.gate >= hammerGate, 4: bData.gate >= chronoGate };
     hero.activeSword = 1; hero.egoSwordBonus = 0; hero.chronoCooldown = 0; hero.chronoHealTimer = 0; hero.hammerCooldown = 0;
     hero.hammerCharges = HAMMER_CHARGES[bData.gate] !== undefined ? HAMMER_CHARGES[bData.gate] : (bData.gate >= 6 ? 10 : 4);
-    hero.hammerAwakenLevel = bData.gate >= 6 ? 2 : 1; hero.hammerHoverTimer = 0; hero.hammerDiveTimer = 0; hero.hammerPendingStrike = false; hero.hammerSmashFxTimer = 0;
+    hero.hammerAwakenLevel = bData.gate >= 6 ? 2 : 1; hero.hammerHoverTimer = 0; hero.hammerDiveTimer = 0;
+    hero.hammerPendingStrike = false; hero.hammerSmashFxTimer = 0;
     hero.attackCooldown = 0; hero.attackTimer = 0; hero.swingTimer = 0; hero.chargeTime = 0; hero.isCharging = false;
     hero.bookX = 205; hero.bookY = GROUND_Y - 52; hero.bookFlipTimer = 0.5; hero.afterimages = [];
     hero.scarf.forEach((n, i) => { n.x = hero.x - i * 8; n.y = hero.y - 46; });
@@ -343,43 +377,49 @@
     showHeroLine((DATA.heroLines && DATA.heroLines.chronoHeal) || 'Hourglass... Halt! Rewind my wounds!', 2.4);
     addText(hero.x, hero.y - 84, `+${heal} HP`, '#67e8f9', 26); spawnParts(hero.x, hero.y - 44, 24, '#67e8f9', 280, 4, 0.55, -80);
   }
-  /* Thunder Hammer (0.22s Hover + Converging Storm Bolts), Sword Scaling & Victory/Defeat */
+  /* Crisp Immediate Dive-Smash Hammer, Straight-Down Thunder Pillars, Sword Scaling & Victory */
   function startHammerDive() {
     if ((hero.hammerCooldown || 0) > 0 || (hero.hammerCharges || 0) <= 0 || isHeroFrozen() || hero.hammerPendingStrike) return;
     const full = hero.hammerAwakenLevel >= 2;
     hero.hammerCharges = Math.max(0, hero.hammerCharges - 1); hero.hammerCooldown = HAMMER_CD;
-    hero.hammerPendingStrike = true; hero.hammerHoverTimer = 0.22; hero.hammerDiveTimer = 0.42;
-    hero.hammerSmashFxTimer = full ? 1.65 : 1.05;
-    hero.invuln = Math.max(hero.invuln, 0.95); hero.auraFlare = full ? 1.0 : 0.65;
-    if (hero.y >= GROUND_Y - 88) hero.y = GROUND_Y - 122;
-    hero.grounded = false; hero.isFlying = false; hero.vx = 0; hero.vy = 0;
+    hero.hammerPendingStrike = true; hero.hammerHoverTimer = 0; hero.hammerDiveTimer = 0.42;
+    hero.hammerSmashFxTimer = full ? 1.55 : 0.95;
+    hero.invuln = Math.max(hero.invuln, 0.78); hero.auraFlare = full ? 1.0 : 0.65;
+    if (hero.y >= GROUND_Y - 76) hero.y = GROUND_Y - 122;
+    hero.grounded = false; hero.isFlying = false; hero.vx = 0; hero.vy = 1650;
     if (boss.x !== hero.x) hero.facing = boss.x > hero.x ? 1 : -1;
-    game.camZoom = Math.max(game.camZoom, full ? 1.04 : 1.02);
-    game.speedLinesAlpha = Math.max(game.speedLinesAlpha, full ? 0.72 : 0.45);
-    spawnParts(hero.x, hero.y - 46, full ? 28 : 14, full ? '#fde047' : '#ff2e5b', 340, 4, 0.48, 40);
+    game.speedLinesAlpha = Math.max(game.speedLinesAlpha, full ? 0.85 : 0.55);
+    spawnParts(hero.x, hero.y - 46, full ? 28 : 14, full ? '#fde047' : '#ff2e5b', 340, 4, 0.45, 80);
     showHeroLine(full ? ((DATA.heroLines && DATA.heroLines.hammerFull) || 'Rise, shadow... Fall beneath my thunder!') : ((DATA.heroLines && DATA.heroLines.hammerHalf) || 'Thunder... Strike!'), 2.2);
   }
 
   function executeHammerImpact() {
     hero.hammerPendingStrike = false; hero.hammerHoverTimer = 0; hero.hammerDiveTimer = 0;
-    const full = hero.hammerAwakenLevel >= 2, ty = boss.id === 'vaelkor' ? boss.y - 68 : boss.y - 108;
-    if (AUDIO.playThunderSlam) AUDIO.playThunderSlam(full); else AUDIO.playMeteorCrash();
-    if (AUDIO.playThunderStorm) AUDIO.playThunderStorm(full ? 4 : 1);
+    hero.attackTimer = 0.30;
+    const full = hero.hammerAwakenLevel >= 2, ty = boss.id === 'vaelkor' ? boss.y - 55 : boss.y - 105;
+    playThunderHammerSfx(full); AUDIO.playMeteorCrash(); AUDIO.playCrack(0, full ? 1.5 : 1.15);
+    if (full) {
+      AUDIO.playHeroAwaken();
+      setTimeout(() => { if (game.state === 'playing') { AUDIO.playCrack(0, 1.35); AUDIO.playBeamRoar(); } }, 110);
+    }
     game.hitStop = full ? 0.095 : 0.065; game.shake = Math.max(game.shake, full ? 28 : 18);
-    game.camZoom = Math.max(game.camZoom, full ? 1.055 : 1.03);
+    game.camZoom = Math.max(game.camZoom, full ? 1.05 : 1.025);
     game.flashAlpha = full ? 0.62 : 0.36; game.flashColor = full ? '#ff2e5b' : '#fecaca';
     if (full) game.impactFrameTimer = 0.14;
-    floorCracks.push({ x: hero.x, width: full ? 235 : 155, life: 6.5 });
-    floorCracks.push({ x: boss.x, width: full ? 280 : 175, life: 7.0 });
-    slashes.push({ x: hero.x, y: GROUND_Y - 12, facing: 1, radius: full ? 205 : 135, type: 3, life: 0.36, maxLife: 0.36, color: full ? '#ff2e5b' : '#ef4444', core: '#fef08a' });
-    hazards.push({ kind: 'thunderBolt', x: boss.x, targetY: ty, startX: hero.x + (boss.x >= hero.x ? -160 : 160), fullAwaken: full, life: full ? 0.85 : 0.52, maxLife: full ? 0.85 : 0.52, delay: 0, seed: Math.random() * 100 });
+    floorCracks.push({ x: hero.x, width: full ? 230 : 155, life: 6.5, color: full ? '#fde047' : '#ef4444' });
+    floorCracks.push({ x: boss.x, width: full ? 270 : 175, life: 7.0, color: full ? '#ff2e5b' : '#f87171' });
+    slashes.push({ x: hero.x, y: GROUND_Y - 6, facing: 1, radius: full ? 205 : 135, type: 3, life: 0.36, maxLife: 0.36, color: full ? '#ff2e5b' : '#ef4444', core: '#fef08a' });
+    hazards.push({ kind: 'thunderBolt', x: boss.x, targetY: ty, fullAwaken: full, life: full ? 0.85 : 0.52, maxLife: full ? 0.85 : 0.52, delay: 0, seed: Math.random() * 100 });
     if (full) {
-      hazards.push({ kind: 'thunderBolt', x: boss.x - 16, targetY: ty + 14, startX: boss.x - 245, fullAwaken: true, life: 0.65, maxLife: 0.65, delay: 0.08, seed: Math.random() * 100 + 21 });
-      hazards.push({ kind: 'thunderBolt', x: boss.x + 18, targetY: ty - 10, startX: boss.x + 255, fullAwaken: true, life: 0.65, maxLife: 0.65, delay: 0.16, seed: Math.random() * 100 + 47 });
-      hazards.push({ kind: 'thunderBolt', x: boss.x + 4, targetY: ty - 38, startX: boss.x - 95, fullAwaken: true, life: 0.58, maxLife: 0.58, delay: 0.24, seed: Math.random() * 100 + 73 });
-      spawnParts(boss.x, ty, 38, '#fde047', 470, 5.2, 0.9, 280); spawnParts(boss.x, ty - 65, 32, '#ff2e5b', 420, 4.6, 0.82, 220);
+      hazards.push({ kind: 'thunderBolt', x: boss.x - 108, targetY: ty + 18, fullAwaken: true, life: 0.62, maxLife: 0.62, delay: 0.08, seed: Math.random() * 100 + 21 });
+      hazards.push({ kind: 'thunderBolt', x: boss.x + 98, targetY: ty - 14, fullAwaken: true, life: 0.62, maxLife: 0.62, delay: 0.16, seed: Math.random() * 100 + 47 });
+      hazards.push({ kind: 'thunderBolt', x: boss.x + 12, targetY: ty - 45, fullAwaken: true, life: 0.55, maxLife: 0.55, delay: 0.24, seed: Math.random() * 100 + 73 });
+      spawnParts(boss.x, ty, 38, '#fde047', 470, 5.2, 0.88, 290);
+      spawnParts(boss.x, ty - 65, 32, '#ff2e5b', 420, 4.6, 0.8, 220);
+      spawnParts(hero.x, GROUND_Y - 12, 26, '#fde047', 380, 4.2, 0.6, 360);
     } else {
-      spawnParts(boss.x, ty, 18, '#fca5a5', 360, 4.2, 0.58, 260); spawnParts(hero.x, GROUND_Y - 10, 14, '#ef4444', 300, 3.6, 0.45, 340);
+      spawnParts(boss.x, ty, 18, '#fca5a5', 360, 4.2, 0.58, 260);
+      spawnParts(hero.x, GROUND_Y - 10, 14, '#ef4444', 300, 3.6, 0.45, 340);
     }
     showBanner(full ? 'FULL AWAKENING · THUNDER!' : 'THUNDER SMASH!', `-${HAMMER_DMG} DMG · ${hero.hammerCharges} LEFT`, full ? 2.2 : 1.7);
     damageBoss(HAMMER_DMG, boss.x, ty - 24, true, full ? 2.2 : 1.6, true);
@@ -392,17 +432,17 @@
     const ego = hero.egoSwordBonus || 0, mult = getAdapt(boss.id).dmgMult * (hero.form >= 4 ? 1.2 : 1.0);
     if (sw === 1) {
       hero.attackCooldown = 0.30; hero.swingDur = 0.24; hero.swingTimer = 0.24; hero.attackTimer = 0.24; AUDIO.playSlash(1);
-      slashes.push({ x: hero.x + hero.facing * 26, y: hero.y - 44, facing: hero.facing, radius: 144, type: 1, angle: hero.swingComboFlip * 0.14, life: 0.22, maxLife: 0.22, color: ego >= 20 ? '#fde047' : '#ff2e5b', core: '#fff1f2' });
+      slashes.push({ x: hero.x + hero.facing * 26, y: hero.y - 44, facing: hero.facing, radius: 144, type: 1, flip: hero.swingComboFlip, angle: 0, life: 0.22, maxLife: 0.22, color: ego >= 20 ? '#fde047' : '#ff2e5b', core: '#fff1f2' });
       checkMeleeHits(154, (82 + ego) * mult, 1.05, true, false, true);
     } else if (sw === 2) {
       hero.attackCooldown = 0.17; hero.swingDur = 0.15; hero.swingTimer = 0.15; hero.attackTimer = 0.15; AUDIO.playSlash(3);
       const toX = boss.x - hero.x; if (Math.abs(toX) < 340 && Math.abs(toX) > 45) { hero.facing = toX > 0 ? 1 : -1; hero.vx += hero.facing * 180; }
-      hero.afterimages.push({ x: hero.x, y: hero.y, alpha: 0.55, color: '#c084fc' });
-      slashes.push({ x: hero.x + hero.facing * 24, y: hero.y - 44, facing: hero.facing, radius: 112, type: 2, angle: hero.swingComboFlip * 0.22, life: 0.15, maxLife: 0.15, color: '#c084fc', core: '#f5d0fe' });
+      hero.afterimages.push({ x: hero.x, y: hero.y, facing: hero.facing, alpha: 0.55, color: '#c084fc' });
+      slashes.push({ x: hero.x + hero.facing * 24, y: hero.y - 44, facing: hero.facing, radius: 112, type: 2, flip: hero.swingComboFlip, angle: 0, life: 0.15, maxLife: 0.15, color: '#c084fc', core: '#f5d0fe' });
       checkMeleeHits(118, (44 + ego) * mult, 0.7, true, true, false);
     } else {
       hero.attackCooldown = 0.21; hero.swingDur = 0.17; hero.swingTimer = 0.17; hero.attackTimer = 0.17; AUDIO.playSlash(4);
-      slashes.push({ x: hero.x + hero.facing * 28, y: hero.y - 44, facing: hero.facing, radius: 136, type: 4, angle: 0, life: 0.16, maxLife: 0.16, color: '#67e8f9', core: '#fef08a' });
+      slashes.push({ x: hero.x + hero.facing * 28, y: hero.y - 44, facing: hero.facing, radius: 136, type: 4, flip: 1, angle: 0, life: 0.16, maxLife: 0.16, color: '#67e8f9', core: '#fef08a' });
       checkMeleeHits(136, (54 + ego) * mult, 0.85, true, false, false);
     }
   }
@@ -423,13 +463,15 @@
         if (breaker && boss.id === 'karnok' && !game.phase2) { boss.armorBreakTimer = 3.5; dm *= 1.25; }
         if (boss.armorBreakTimer > 0) dm *= 1.18; if (boss.state === 'stunned') dm *= 1.3;
         damageBoss(Math.round(dm), t.x, t.y, t.crit, shake);
-        if (spawnRift && boss.state !== 'dying') hazards.push({ kind: 'riftCut', x: t.x + (Math.random() - 0.5) * 36, y: t.y + (Math.random() - 0.5) * 36, angle: (Math.random() - 0.5) * 1.6, timer: 0.14, damage: 20 });
+        if (spawnRift && boss.state !== 'dying' && boss.pattern !== 'chronoSeal' && boss.pattern !== 'chronoHeal') {
+          hazards.push({ kind: 'riftCut', x: t.x + (Math.random() - 0.5) * 36, y: t.y + (Math.random() - 0.5) * 36, angle: (Math.random() - 0.5) * 1.6, timer: 0.14, damage: 20 });
+        }
         break;
       }
     }
   }
   function damageBoss(dmg, hx, hy, crit, shake, isThunder = false) {
-    if (boss.state === 'dying' || game.state !== 'playing' || (!isThunder && (boss.pattern === 'chronoSeal' || boss.pattern === 'chronoHeal'))) return;
+    if (boss.state === 'dying' || game.state !== 'playing' || boss.pattern === 'chronoSeal' || boss.pattern === 'chronoHeal') return;
     boss.hp = Math.max(0, boss.hp - dmg); boss.hitFlash = isThunder ? 0.22 : 0.12;
     game.totalDamage += dmg; game.combo++; game.comboTimer = 2.6; if (game.combo > game.maxCombo) game.maxCombo = game.combo;
     game.hitStop = Math.max(game.hitStop, crit ? 0.056 : 0.04); game.shake = Math.max(game.shake, 7.5 * shake);
@@ -450,7 +492,7 @@
     boss.state = 'dying';
     const keepBolts = hazards.filter(h => h && h.kind === 'thunderBolt');
     hazards.length = 0; keepBolts.forEach(b => hazards.push(b)); projectiles.length = 0;
-    game.gravityTimer = 0; game.gravityStrict = false; game.timeFreezeTimer = 0; game.chronoSealTimer = 0;
+    game.gravityTimer = 0; game.gravityStrict = false; game.timeFreezeTimer = 0; game.chronoSealTimer = 0; game.chronoSealMax = 0;
     game.chronoHealFxTimer = 0; hero.chronoHealTimer = 0; game.bossHealFxTimer = 0; game.heroTimePauseTimer = 0;
     game.hitStop = 0.12; game.shake = 24; game.camZoom = 1.05; game.flashAlpha = 0.75; game.flashColor = '#fff';
     AUDIO.playCrack(0, 1.2); spawnParts(boss.x, boss.y - (boss.id === 'vaelkor' ? 20 : 100), 65, '#ff2e5b', 540, 6, 1.1, 70);
@@ -480,7 +522,7 @@
     ui.nextGateBtn.classList.toggle('hidden', isFinal); ui.end.classList.remove('hidden');
   }
   const aiEnv = { game, hero, boss, AUDIO, GROUND_Y, floorCracks, hazards, projectiles, clamp, lerp, dist, spawnParts, showBanner, bossSay, addText, damageHero };
-  /* Main Simulation Step + Crash-Proof Projectiles & Classic/V6 Hazard Updates */
+  /* Crash-Proof Hazard Loop (Classic + 6 V6 Brutal Attacks) */
   function updateHazards(dt, bossPaused) {
     for (let i = hazards.length - 1; i >= 0; i--) {
       if (i >= hazards.length) continue;
@@ -564,7 +606,7 @@
       } else if (h.kind === 'riftCut') {
         if ((h.timer -= dt) <= 0) {
           hazards.splice(i, 1);
-          slashes.push({ x: h.x, y: h.y, angle: h.angle || 0, facing: 1, radius: 48, type: 99, life: 0.14, maxLife: 0.14, color: '#c084fc', core: '#f5d0fe' });
+          slashes.push({ x: h.x, y: h.y, angle: h.angle || 0, facing: 1, flip: 1, radius: 48, type: 99, life: 0.14, maxLife: 0.14, color: '#c084fc', core: '#f5d0fe' });
           spawnParts(h.x, h.y, 7, '#c084fc', 220, 3, 0.28, 60);
           damageBoss(h.damage || 20, h.x, h.y, false, 0.55);
           if (game.state !== 'playing' || boss.state === 'dying' || boss.pattern === 'chronoSeal') break;
@@ -604,12 +646,16 @@
       if (game.state !== 'playing') break;
     }
   }
-  /* Frame Update, HUD Sync, Title Vaelkor Preview, Camera Render & Bindings */
+  /* Update (Restored Scarf Physics + Exact ChronoSealMax), HUD, Render & Events */
   function update(rawDt) {
     const dt = Math.min(rawDt, 0.04); game.time += dt;
     const frozen = game.state === 'playing' && isHeroFrozen(), bossPaused = game.state === 'playing' && game.heroTimePauseTimer > 0;
     if (!frozen && !bossPaused) {
-      for (const e of ambientEmbers) { e.x += e.vx * dt; e.y += e.vy * dt; if (e.y < -10) { e.y = ARENA_H + 10; e.x = Math.random() * ARENA_W; } if (e.x < -10) e.x = ARENA_W + 10; }
+      for (const e of ambientEmbers) {
+        e.x += e.vx * dt; e.y += e.vy * dt;
+        if (e.y < -10) { e.y = ARENA_H + 10; e.x = Math.random() * ARENA_W; }
+        if (e.x < -10) e.x = ARENA_W + 10;
+      }
     }
     if (game.state !== 'playing') return;
     if (game.subtitleTimer > 0 && (game.subtitleTimer -= dt) <= 0) ui.subBanner.classList.remove('visible');
@@ -621,6 +667,10 @@
     if (hero.auraFlare > 0) hero.auraFlare = Math.max(0, hero.auraFlare - dt * 0.6);
     ['chronoCooldown', 'hammerCooldown', 'hammerSmashFxTimer', 'hitFlash'].forEach(k => { if (hero[k] > 0) hero[k] = Math.max(0, hero[k] - dt); });
     if (game.chronoSealTimer > 0 && boss.pattern !== 'chronoHeal') game.chronoSealTimer = Math.max(0, game.chronoSealTimer - dt);
+    if (game.chronoSealTimer > 0) {
+      if (boss.pattern === 'chronoHeal' && boss.patternData && boss.patternData.healDur) game.chronoSealMax = boss.patternData.healDur;
+      else if (!game.chronoSealMax || game.chronoSealTimer > game.chronoSealMax) game.chronoSealMax = Math.max(game.chronoSealMax || 0, game.chronoSealTimer);
+    } else game.chronoSealMax = 0;
     if (game.hitStop > 0) { game.hitStop -= dt; return; }
     game.battleTime += dt;
     if (game.gravityTimer > 0) game.gravityTimer = (game.gravityStrict && hero.gravityStage === 0) ? Math.max(0.25, game.gravityTimer - dt) : Math.max(0, game.gravityTimer - dt);
@@ -632,12 +682,8 @@
     ui.joyBase.classList.toggle('struggle', gravLock && hero.gravityStage === 0 && !frozen);
     if (gravLock && hero.gravityStage === 0 && !frozen && Math.abs(joy.y) < 0.25) setJoyLabel('HOLD ▲');
     if (frozen) { hero.vx = 0; hero.vy = 0; hero.isCharging = false; hero.chargeTime = 0; ui.btnAtk.classList.remove('charging'); }
-    else if (hero.hammerPendingStrike) {
-      if (hero.hammerHoverTimer > 0) {
-        hero.hammerHoverTimer = Math.max(0, hero.hammerHoverTimer - dt); hero.vx = 0; hero.vy = 0; hero.grounded = false;
-        if (hero.hammerHoverTimer <= 0) { hero.vy = 1750; game.speedLinesAlpha = Math.max(game.speedLinesAlpha, 0.85); }
-      } else { hero.hammerDiveTimer -= dt; hero.vx = 0; hero.vy = 1750; }
-    } else if (gravLock && hero.gravityStage === 0) {
+    else if (hero.hammerPendingStrike) { hero.hammerDiveTimer -= dt; hero.vx = 0; hero.vy = 1650; }
+    else if (gravLock && hero.gravityStage === 0) {
       hero.isFlying = false; hero.vx = lerp(hero.vx, 0, clamp(dt * 14, 0, 1)); hero.vy += 2600 * dt; hero.struggling = moveY < -0.35 && hero.grounded;
       if (hero.struggling) {
         hero.gravityProgress = clamp(hero.gravityProgress + getAdapt(boss.id).gravRate * dt, 0, 1);
@@ -651,7 +697,7 @@
       } else hero.gravityProgress = Math.max(0, hero.gravityProgress - 0.26 * dt);
     } else if (hero.dashTimer > 0) {
       hero.dashTimer -= dt; hero.vx = hero.dashDirX * 920; hero.vy = hero.dashDirY * 820;
-      if (Math.random() < 0.7) hero.afterimages.push({ x: hero.x, y: hero.y, alpha: 0.45, color: '#ff2e5b' });
+      if (Math.random() < 0.7) hero.afterimages.push({ x: hero.x, y: hero.y, facing: hero.facing, alpha: 0.45, color: '#ff2e5b' });
     } else {
       const spd = (gravLock ? 335 : (hero.grounded ? 435 : 480)) * curseSlow; hero.vx = lerp(hero.vx, moveX * spd, clamp(dt * 15, 0, 1));
       if (Math.abs(moveX) > 0.12 && !hero.isCharging) hero.facing = moveX > 0 ? 1 : -1;
@@ -664,7 +710,7 @@
       const maxHeroX = boss.id === 'vaelkor' ? 1020 : 1225; hero.x = clamp(hero.x + hero.vx * dt, 45, maxHeroX); hero.y += hero.vy * dt;
       if (hero.y >= GROUND_Y) { hero.y = GROUND_Y; hero.vy = 0; hero.grounded = true; hero.isFlying = false; } else hero.grounded = false;
       if (hero.y < 95) { hero.y = 95; if (hero.vy < 0) hero.vy = 0; }
-      if (hero.hammerPendingStrike && hero.hammerHoverTimer <= 0 && (hero.y >= GROUND_Y || hero.hammerDiveTimer <= 0)) executeHammerImpact();
+      if (hero.hammerPendingStrike && (hero.y >= GROUND_Y || hero.hammerDiveTimer <= 0)) executeHammerImpact();
       prevAttackHeld = attackHeld; attackHeld = isAtk();
       if (hero.activeSword === 3) {
         if (!hero.hammerPendingStrike && hero.hammerCharges > 0 && hero.hammerCooldown <= 0 && !(gravLock && hero.gravityStage === 0)) {
@@ -678,6 +724,13 @@
         } else { ui.btnAtk.classList.remove('charging'); hero.isCharging = false; hero.chargeTime = 0; if (attackHeld && !prevAttackHeld) performSlash(); }
       } else { ui.btnAtk.classList.remove('charging'); hero.isCharging = false; hero.chargeTime = 0; if (attackHeld && (!prevAttackHeld || hero.activeSword === 2)) performSlash(); }
       hero.bookX = lerp(hero.bookX, hero.x - hero.facing * 38, clamp(dt * 10, 0, 1)); hero.bookY = lerp(hero.bookY, hero.y - 54 + Math.sin(game.time * 3.8) * 6, clamp(dt * 10, 0, 1));
+      hero.scarf[0].x = hero.x - hero.facing * 6; hero.scarf[0].y = hero.y - 50;
+      for (let i = 1; i < hero.scarf.length; i++) {
+        const prev = hero.scarf[i - 1], cur = hero.scarf[i];
+        cur.x -= hero.facing * 45 * dt; cur.y += Math.sin(game.time * 10 + i) * 18 * dt;
+        const dx = cur.x - prev.x, dy = cur.y - prev.y, d = Math.hypot(dx, dy) || 1;
+        if (d > 8.5) { cur.x = prev.x + (dx / d) * 8.5; cur.y = prev.y + (dy / d) * 8.5; }
+      }
       for (let i = hero.afterimages.length - 1; i >= 0; i--) if ((hero.afterimages[i].alpha -= dt * 2.2) <= 0) hero.afterimages.splice(i, 1);
     }
     if (!bossPaused) { AI.update(dt, aiEnv); boss.phase2 = game.phase2; }
