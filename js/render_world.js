@@ -184,7 +184,7 @@ window.ROE_RENDER_WORLD = (() => {
     // Horizon mist band
     const mg = ctx.createLinearGradient(0, groundY - 120, 0, groundY);
     mg.addColorStop(0, 'rgba(0,0,0,0)'); mg.addColorStop(1, theme.fog);
-    ctx.fillStyle = mg; ctx.fillRect(-200, groundY - 120, W + 400, 120);
+    ctx.fillStyle = mg; ctx.fillRect(-200, groundY - 120, 1700, 120);
   }
 
   function drawArenaFloor(ctx, game, theme, floorCracks, groundY, W, H) {
