@@ -1,4 +1,4 @@
-/* Roots of Ego V8 — Dark Glass Anime UI, Fixed HUD Spacing & Weapon Strip */
+/* Roots of Ego V9 Final — Dark Glass Anime UI, Portrait/Landscape Clean Spacing & Weapon Strip */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -332,22 +332,22 @@ html, body {
 .stat-val { font-size: 18px; font-weight: 900; color: #fde047; }
 .stat-lbl { font-size: 9px; font-weight: 800; color: #94a3b8; letter-spacing: 0.08em; margin-top: 2px; }
 
-/* RESPONSIVE: PORTRAIT + SMALL LANDSCAPE PHONES */
+/* RESPONSIVE: PORTRAIT (Subtitle shifted down) + SMALL LANDSCAPE PHONES */
 @media (max-width: 680px) and (orientation: portrait) {
   #hudTop { grid-template-columns: 1fr auto; }
   .hud-boss { grid-column: 1 / -1; max-width: none; }
   .hud-player { width: 100%; max-width: 290px; }
   #eventBanner { top: 132px; }
   #statusPill { top: 196px; }
-  #subtitleBanner { max-width: 88vw; bottom: 185px; }
+  #subtitleBanner { max-width: 90vw; bottom: 152px; }
 }
 @media (max-height: 440px) and (orientation: landscape) {
-  #eventBanner { top: 60px; padding: 4px 20px; }
-  #statusPill { top: 118px; }
+  #eventBanner { top: 54px; padding: 3px 18px; }
+  #statusPill { top: 102px; }
+  #subtitleBanner { max-width: 56vw; bottom: 8px; padding: 5px 12px; }
   .joystick-zone { width: 132px; height: 132px; }
   .joystick-base { width: 112px; height: 112px; }
   .joystick-knob { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
   .sword-btn, .dash-btn { width: 52px; height: 52px; }
   .atk-btn { width: 76px; height: 76px; }
-  #subtitleBanner { max-width: 50vw; bottom: 10px; }
 }
