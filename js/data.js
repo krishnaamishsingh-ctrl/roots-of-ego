@@ -1,4 +1,4 @@
-/* Roots of Ego V5 — Clean Single-Paste data.js */
+/* Roots of Ego V6 — Complete Data, 10x Hammer (Gate 6) & 3-Stage Vaelkor Dialogues */
 window.ROE_DATA = {
   world: {
     title: "ROOTS OF EGO",
@@ -13,7 +13,7 @@ window.ROE_DATA = {
     chronoHealCooldown: 15,
     hammerCooldown: 8,
     hammerDamage: 650,
-    hammerChargesByGate: { 4: 4, 5: 4, 6: 6 }
+    hammerChargesByGate: { 4: 4, 5: 4, 6: 10 }
   },
   heroLines: {
     chronoHeal: "Hourglass... Halt! Rewind my wounds!",
@@ -21,9 +21,9 @@ window.ROE_DATA = {
     hammerFull: "Rise, shadow... Fall beneath my thunder!"
   },
   swords: [
-    { id: 1, key: "breaker", name: "Breaker Blade", role: "Anti-Magic & Heavy Break", detail: "Reflects dark magic, shatters devil armor, and cuts through heavy chains.", unlockGate: 1, color: "#ff2e5b" },
+    { id: 1, key: "breaker", name: "Breaker Blade", role: "Anti-Magic & Heavy Break", detail: "Reflects dark magic, shatters devil armor, and cuts through heavy chains. Gains +10/+20/+30 DMG per Vaelkor Chrono Seal.", unlockGate: 1, color: "#ff2e5b" },
     { id: 2, key: "rift", name: "Rift Twin Blade", role: "High-Speed Combo", detail: "Rapid twin-slashes unlocked at Gate 2 for fast combos and stun windows.", unlockGate: 2, color: "#c084fc" },
-    { id: 3, key: "hammer", name: "Thunder Hammer", role: "Lightning Smash (8s CD)", detail: "Hold Attack to dive-smash and strike the boss with sky lightning (650 DMG). Gate 4–5: 4 uses (Half Awakened). Gate 6: 6 uses (Full Awakening).", unlockGate: 4, color: "#ef4444" },
+    { id: 3, key: "hammer", name: "Thunder Hammer", role: "Lightning Smash (8s CD)", detail: "Hold Attack to hover and dive-smash with sky lightning (650 DMG). Gate 4-5: 4 uses (Half Awakened). Gate 6: 10 uses (Full Awakening).", unlockGate: 4, color: "#ef4444" },
     { id: 4, key: "chrono", name: "Chrono Rapier", role: "Time Pause & Heal (15s)", detail: "Kronath's stolen clock blade. Hold Attack (15s cooldown) to pause time and rewind lost HP.", unlockGate: 5, color: "#67e8f9" }
   ],
   heroForms: [
@@ -83,8 +83,8 @@ window.ROE_DATA = {
     },
     {
       id: "kronath", gate: 4, name: "KRONATH", title: "Shattered Hour", category: "Rebel Devil",
-      powerPhases: ["Time Zero", "Clock Rewind"], maxHp: 6800, targetSeconds: 225,
-      magicType: "Time Magic, Freeze Cuts & Wound Rewind",
+      powerPhases: ["Time Zero", "3s Clock Rewind"], maxHp: 6800, targetSeconds: 225,
+      magicType: "Time Magic, Freeze Cuts & 3s Wound Rewind",
       lore: "A cold rogue duelist wielding clock-hand rapiers. Defeat him to claim his Chrono Rapier.",
       voiceProfile: { style: "Calm zero-emotion razor clarity", cue: "clock_freeze", wordPaceMs: 230 },
       audioFolder: "audio/kronath/",
@@ -116,15 +116,17 @@ window.ROE_DATA = {
     },
     {
       id: "vaelkor", gate: 6, name: "VAELKOR", title: "Supreme Gravity Sovereign", category: "Final Devil King",
-      powerPhases: ["Manifest", "True Gravity Domain", "Chrono Seal"], maxHp: 11200, targetSeconds: 360,
-      magicType: "Absolute Gravity, Chrono Sphere Seal & Time Heal",
-      lore: "The colossal king sealed at the deepest core. Commands both crushing gravity and a Roman-numeral time sphere.",
+      powerPhases: ["Manifest", "Seal I (3s)", "Wrath Form (5s)", "Final Form (7s)"], maxHp: 11200, targetSeconds: 390,
+      magicType: "Absolute Gravity, 3-Stage Chrono Seal (3/5/7s) & 6 Brutal Powers",
+      lore: "The colossal king sealed at the deepest core. Unleashes three evolving forms, freezing time for 3s, 5s, and 7s before his final stand.",
       voiceProfile: { style: "Calm god-tier deep bass with cave echo", cue: "silence_drop_boom", wordPaceMs: 315 },
       audioFolder: "audio/vaelkor/",
       lines: {
         entry: { text: "Kneel. You are standing before the end.", clip: "entry.mp3" },
         gravityCast: { text: "Abyssal Gravity... Crush his bones into the roots.", clip: "gravity.mp3" },
         chronoSeal: { text: "You thought I was fighting seriously? Kneel inside eternity. I am not finished with you yet.", clip: "chronoseal.mp3" },
+        chronoSeal2: { text: "Still standing, mortal? Amusing. Sleep inside time while my true wrath tears through the stone!", clip: "chronoseal2.mp3" },
+        chronoSeal3: { text: "Enough games, insect! I am the Root of Ego itself—watch your world shatter before my throne!", clip: "chronoseal3.mp3" },
         chronoHeal: { text: "Return, shattered flesh. Let the clock forget you touched me.", clip: "chronoheal.mp3" },
         heroAwaken: { text: "Impossible... Even under my weight, he forces himself upright...?", clip: "awaken.mp3" },
         retry: { text: "How many times will you rise before you accept your fate?", clip: "retry.mp3" },
