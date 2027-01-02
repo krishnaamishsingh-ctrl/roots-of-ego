@@ -1,4 +1,4 @@
-/* Roots of Ego V8 — True Black Wings, 3D Chrono Glass Sphere, Kronath Clock & Massive V8 VFX */
+/* Roots of Ego V9 Final — Brutal Red/Blue/Black Lightning, Deep Gravity Pillar, Black Wings & 3D Chrono Sphere */
 window.ROE_RENDER_WORLD = (() => {
   'use strict';
 
@@ -37,19 +37,26 @@ window.ROE_RENDER_WORLD = (() => {
     }
     pts.push({ x: x2, y: y2 });
     ctx.save();
+    if (col === '#05010a') {
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.strokeStyle = '#05010a'; ctx.lineWidth = lw; ctx.globalAlpha = 0.88; ctx.stroke();
+      ctx.restore(); return;
+    }
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
     for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-    ctx.strokeStyle = col; ctx.lineWidth = lw * 2.3; ctx.globalAlpha = 0.32; ctx.stroke();
-    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.globalAlpha = 0.94; ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = lw * 2.3; ctx.globalAlpha = 0.34; ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.globalAlpha = 0.96; ctx.stroke();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.4, lw * 0.42); ctx.globalAlpha = 1; ctx.stroke();
     if (branch && pts.length > 5) {
       for (let i = 2; i < pts.length - 2; i += 2) {
         const p = pts[i], side = i % 4 === 0 ? 1 : -1;
-        const bx = p.x + side * (36 + Math.abs(Math.sin(seed + i)) * 48), by = p.y + 42 + (i % 3) * 20;
-        ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.6, lw * 0.34); ctx.globalAlpha = 0.68;
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo((p.x + bx) * 0.5 - side * 12, (p.y + by) * 0.5); ctx.lineTo(bx, by); ctx.stroke();
+        const bx = p.x + side * (40 + Math.abs(Math.sin(seed + i)) * 52), by = p.y + 46 + (i % 3) * 22;
+        ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.8, lw * 0.36); ctx.globalAlpha = 0.78;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo((p.x + bx) * 0.5 - side * 14, (p.y + by) * 0.5); ctx.lineTo(bx, by); ctx.stroke();
       }
     }
     ctx.restore();
@@ -129,7 +136,6 @@ window.ROE_RENDER_WORLD = (() => {
     }
     ctx.lineTo(1500, groundY); ctx.closePath(); ctx.fill();
 
-    // RESTORED: Giant Monumental Roman Clock-Tower Dial behind Kronath!
     if (isKronath) {
       const cx = 640 - cam * 0.95, cy = 278, R = 198;
       ctx.save(); ctx.translate(cx, cy);
@@ -245,7 +251,6 @@ window.ROE_RENDER_WORLD = (() => {
     ctx.restore();
   }
 
-  /* 3D Julius Novachrono Glass Time Sphere (Dome Volume + Highlight + Tilted Orbits + Roman Dial) */
   function drawChronoSphere(ctx, hero, game) {
     if (!((game.chronoSealTimer || 0) > 0)) return;
     const t = game.time || 0, rem = game.chronoSealTimer;
@@ -255,7 +260,6 @@ window.ROE_RENDER_WORLD = (() => {
     const cx = hero.x, cy = hero.y - 46, R = 108;
 
     ctx.save(); ctx.translate(cx, cy);
-    // Volumetric 3D translucent glass sphere fill
     const g = ctx.createRadialGradient(-R * 0.34, -R * 0.34, R * 0.08, 0, 0, R);
     g.addColorStop(0, 'rgba(255,255,255,0.28)');
     g.addColorStop(0.28, 'rgba(186,230,253,0.12)');
@@ -263,13 +267,11 @@ window.ROE_RENDER_WORLD = (() => {
     g.addColorStop(1, tint + '99');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
 
-    // Tilted 3D longitude/latitude curved orbital glass bands
     ctx.save(); ctx.globalAlpha = 0.42; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.ellipse(0, 0, R * 0.98, R * 0.34, -0.28, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(0, 0, R * 0.38, R * 0.98, 0.24, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
 
-    // Faint inner Roman clock face floating inside the dome
     ctx.save(); ctx.rotate(-t * 0.25); ctx.globalAlpha = 0.68;
     ctx.font = 'bold 12px Georgia, serif'; ctx.fillStyle = '#e0f2fe'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (let i = 0; i < 12; i++) {
@@ -278,7 +280,6 @@ window.ROE_RENDER_WORLD = (() => {
     }
     ctx.restore();
 
-    // Delicate clock hands frozen/ticking inside the sphere
     ctx.save(); ctx.rotate(-t * 0.32);
     ctx.strokeStyle = 'rgba(255,255,255,0.72)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(0, -(R - 38)); ctx.stroke(); ctx.restore();
@@ -286,13 +287,11 @@ window.ROE_RENDER_WORLD = (() => {
     ctx.strokeStyle = tint; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(0, -(R - 26)); ctx.stroke(); ctx.restore();
 
-    // Crisp outer glass rim + specular curved glass reflection crescent
     ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,0.62)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(0, 0, R - 10, -2.55, -1.72); ctx.stroke();
 
-    // Clean countdown arc + timer pill above sphere
     ctx.strokeStyle = tint; ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.arc(0, 0, R + 6, -Math.PI * 0.5, -Math.PI * 0.5 + prog * Math.PI * 2); ctx.stroke();
     ctx.font = '900 17px system-ui, sans-serif'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.textAlign = 'center';
@@ -304,25 +303,25 @@ window.ROE_RENDER_WORLD = (() => {
     if (h.kind === 'skySpear') {
       const pTele = h.maxTele ? clamp(1 - h.telegraph / h.maxTele, 0, 1) : 1;
       ctx.save(); ctx.translate(h.sx, h.sy);
-      const pr = 56 * (0.45 + pTele * 0.55);
+      const pr = 64 * (0.45 + pTele * 0.55);
       const pg = ctx.createRadialGradient(0, 0, 4, 0, 0, pr * 1.3);
       pg.addColorStop(0, '#040008'); pg.addColorStop(0.52, '#be123c'); pg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.3, 26, h.angle * 0.12, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#ff2e5b'; ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.ellipse(0, 0, pr, 18, h.angle * 0.12, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.3, 28, h.angle * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ff2e5b'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.ellipse(0, 0, pr, 19, h.angle * 0.12, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
       if (!h.launched) {
         ctx.save(); ctx.strokeStyle = `rgba(255,46,91,${0.28 + pTele * 0.55})`; ctx.setLineDash([14, 9]); ctx.lineWidth = 3.2;
         ctx.beginPath(); ctx.moveTo(h.sx, h.sy); ctx.lineTo(h.tx, h.ty); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = `rgba(255,46,91,${0.24 + pTele * 0.4})`;
-        ctx.beginPath(); ctx.ellipse(h.tx, h.ty, 42, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        ctx.beginPath(); ctx.ellipse(h.tx, h.ty, 44, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       } else {
         ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.angle);
-        glowLine(ctx, -165, 0, 22, 0, '#ff2e5b', 13, 0.65);
-        ctx.fillStyle = '#18051a'; ctx.fillRect(-124, -5.5, 130, 11);
-        poly(ctx, [[-134, 0], [-116, -13], [-104, 0], [-116, 13]], '#2a0826', '#ff2e5b', 1.6);
-        poly(ctx, [[0, -18], [22, -26], [14, -10], [64, 0], [14, 10], [22, 26], [0, 18], [-10, 0]], '#120312', '#fda4af', 2.2);
-        glowLine(ctx, -96, 0, 52, 0, '#fff1f2', 3.8, 0.94);
+        glowLine(ctx, -185, 0, 26, 0, '#ff2e5b', 15, 0.7);
+        ctx.fillStyle = '#18051a'; ctx.fillRect(-138, -6, 145, 12);
+        poly(ctx, [[-148, 0], [-128, -14], [-116, 0], [-128, 14]], '#2a0826', '#ff2e5b', 1.8);
+        poly(ctx, [[0, -20], [26, -30], [16, -12], [72, 0], [16, 12], [26, 30], [0, 20], [-12, 0]], '#120312', '#fda4af', 2.4);
+        glowLine(ctx, -108, 0, 60, 0, '#fff1f2', 4.2, 0.96);
         ctx.restore();
       }
     } else if (h.kind === 'soulChain') {
@@ -360,24 +359,24 @@ window.ROE_RENDER_WORLD = (() => {
     } else if (h.kind === 'abyssRoot') {
       if (!h.erupting) {
         const p = h.maxTele ? clamp(1 - h.telegraph / h.maxTele, 0, 1) : 1;
-        const g = ctx.createRadialGradient(h.x, groundY, 6, h.x, groundY, 68 + p * 48);
+        const g = ctx.createRadialGradient(h.x, groundY, 6, h.x, groundY, 74 + p * 52);
         g.addColorStop(0, '#ff2e5b'); g.addColorStop(0.55, '#4c0519aa'); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(h.x, groundY, 72 + p * 36, 18, 0, 0, Math.PI * 2); ctx.fill();
-        glowLine(ctx, h.x - 48, groundY, h.x + 48, groundY, '#fda4af', 4, 0.48 + p * 0.52);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(h.x, groundY, 78 + p * 38, 20, 0, 0, Math.PI * 2); ctx.fill();
+        glowLine(ctx, h.x - 52, groundY, h.x + 52, groundY, '#fda4af', 4.5, 0.5 + p * 0.5);
       } else {
-        const rh = h.height || h.maxH || 420, hw = (h.width || 72) * 0.5;
+        const rh = h.height || h.maxH || 440, hw = (h.width || 76) * 0.5;
         ctx.save(); ctx.translate(h.x, groundY); ctx.rotate(h.tilt || 0);
-        ctx.fillStyle = '#140310'; ctx.strokeStyle = '#ff2e5b'; ctx.lineWidth = 3;
+        ctx.fillStyle = '#140310'; ctx.strokeStyle = '#ff2e5b'; ctx.lineWidth = 3.2;
         ctx.beginPath();
         ctx.moveTo(-hw, 14); ctx.quadraticCurveTo(-hw * 1.15, -rh * 0.32, -hw * 0.35, -rh * 0.68);
         ctx.quadraticCurveTo(hw * 0.15, -rh * 0.9, 0, -rh);
         ctx.quadraticCurveTo(hw * 0.95, -rh * 0.62, hw * 0.55, -rh * 0.28);
         ctx.quadraticCurveTo(hw * 1.1, -rh * 0.12, hw, 14);
         ctx.closePath(); ctx.fill(); ctx.stroke();
-        poly(ctx, [[-hw * 0.72, -rh * 0.26], [-hw * 1.9, -rh * 0.44], [-hw * 1.15, -rh * 0.5], [-hw * 0.45, -rh * 0.44]], '#180312', '#f43f5e', 1.8);
-        poly(ctx, [[hw * 0.62, -rh * 0.4], [hw * 1.85, -rh * 0.62], [hw * 1.05, -rh * 0.66], [hw * 0.4, -rh * 0.58]], '#180312', '#f43f5e', 1.8);
-        glowLine(ctx, -4, 4, 8, -rh * 0.55, '#ff2e5b', 4.5, 0.88);
-        glowLine(ctx, 8, -rh * 0.55, 0, -rh + 14, '#fda4af', 3, 0.88);
+        poly(ctx, [[-hw * 0.72, -rh * 0.26], [-hw * 1.95, -rh * 0.44], [-hw * 1.18, -rh * 0.52], [-hw * 0.45, -rh * 0.44]], '#180312', '#f43f5e', 1.8);
+        poly(ctx, [[hw * 0.62, -rh * 0.4], [hw * 1.9, -rh * 0.62], [hw * 1.08, -rh * 0.66], [hw * 0.4, -rh * 0.58]], '#180312', '#f43f5e', 1.8);
+        glowLine(ctx, -4, 4, 8, -rh * 0.55, '#ff2e5b', 4.5, 0.9);
+        glowLine(ctx, 8, -rh * 0.55, 0, -rh + 14, '#fda4af', 3.2, 0.9);
         ctx.restore();
       }
     } else if (h.kind === 'realityCrack') {
@@ -442,23 +441,23 @@ window.ROE_RENDER_WORLD = (() => {
         drawV6Hazard(ctx, h, groundY, t); continue;
       }
       if (h.kind === 'thunderBolt') {
-        if ((h.delay || 0) > 0) { glowLine(ctx, h.x - 18, groundY, h.x + 18, groundY, '#ff2e5b', 2.4, 0.65); continue; }
-        // Crisp straight-down WHITE-CRIMSON heavy thunder pillar (restored V4/V5 vibe!)
+        if ((h.delay || 0) > 0) { glowLine(ctx, h.x - 18, groundY, h.x + 18, groundY, '#38bdf8', 2.4, 0.72); continue; }
         const a = clamp((h.life || 0.4) / (h.maxLife || 0.6), 0, 1);
-        const col = '#ff2e5b';
+        const col = h.col || ((i % 2 === 1) ? '#38bdf8' : '#ff2e5b');
         const hitY = h.targetY !== undefined ? h.targetY : (h.y !== undefined ? h.y : groundY - 12);
-        const topX = h.x + Math.sin(h.seed || i) * 14;
+        const topX = h.x + Math.sin(h.seed || i) * 34;
         ctx.save(); ctx.globalAlpha = a;
-        const cg = ctx.createRadialGradient(topX, 0, 10, topX, 0, h.fullAwaken ? 180 : 110);
-        cg.addColorStop(0, '#fff'); cg.addColorStop(0.38, col + 'bb'); cg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(topX, 0, h.fullAwaken ? 180 : 110, 0, Math.PI * 2); ctx.fill();
-        drawBolt(ctx, topX, -50, h.x, hitY, 11, h.fullAwaken ? 22 : 16, col, h.fullAwaken ? 18 : 13, t * 22 + (h.seed || i), true);
+        // Black dark-aura core behind bolt for brutal Red + Blue + Black contrast
+        drawBolt(ctx, topX + 3, -50, h.x + 3, hitY, 10, 26, '#05010a', h.fullAwaken ? 22 : 16, t * 18 + (h.seed || i), false);
+        // Main jagged Red / Blue bolt with branching arcs
+        drawBolt(ctx, topX, -50, h.x, hitY, 11, h.fullAwaken ? 28 : 20, col, h.fullAwaken ? 15 : 11, t * 24 + (h.seed || i), true);
+        // Blazing ground flare & shock ring
         const ig = ctx.createRadialGradient(h.x, hitY, 6, h.x, hitY, h.fullAwaken ? 115 : 74);
         ig.addColorStop(0, '#fff'); ig.addColorStop(0.42, col); ig.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(h.x, hitY, h.fullAwaken ? 115 : 74, 0, Math.PI * 2); ctx.fill();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.strokeStyle = '#fff1f2'; ctx.lineWidth = 4 * a;
-        ctx.beginPath(); ctx.ellipse(h.x, groundY - 4, 34 + (1 - a) * 155, 11 + (1 - a) * 28, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = col === '#38bdf8' ? '#bae6fd' : '#fecaca'; ctx.lineWidth = 4 * a;
+        ctx.beginPath(); ctx.ellipse(h.x, groundY - 4, 32 + (1 - a) * 145, 10 + (1 - a) * 26, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       } else if (h.kind === 'sweepTelegraph') {
         const p = h.maxTimer ? clamp(1 - h.timer / h.maxTimer, 0, 1) : 0.5;
@@ -547,7 +546,6 @@ window.ROE_RENDER_WORLD = (() => {
       ctx.quadraticCurveTo(span * 1.08, -64 + flap * 0.5, span * 0.90, -38 + flap * 0.3);
       ctx.lineTo(span * 0.70, -50); ctx.lineTo(span * 0.64, -14); ctx.lineTo(span * 0.44, -34); ctx.lineTo(span * 0.30, -10);
       ctx.closePath(); ctx.fill();
-      // Razor-thin crimson outline (ZERO yellow!)
       ctx.strokeStyle = '#ff2e5b'; ctx.lineWidth = full ? 2.0 : 1.6; ctx.stroke();
       ctx.strokeStyle = 'rgba(255,46,91,0.28)'; ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -590,10 +588,10 @@ window.ROE_RENDER_WORLD = (() => {
       ctx.fillStyle = '#fbbf24'; ctx.fillRect(-5.5, 18, 11, 7);
       const hg = ctx.createLinearGradient(-28, -90, 28, -50);
       hg.addColorStop(0, '#475569'); hg.addColorStop(0.5, '#1e293b'); hg.addColorStop(1, '#09090b');
-      poly(ctx, [[-24, -88], [24, -88], [30, -78], [30, -60], [24, -50], [-24, -50], [-30, -60], [-30, -78]], hg, full ? '#ff2e5b' : '#ef4444', 2.2);
-      glowLine(ctx, -14, -69, 14, -69, '#ff2e5b', 3.4, 0.9);
-      glowLine(ctx, 0, -79, 0, -59, '#fff1f2', 2.4, 0.88);
-      if (chg > 0.1 || (hero.hammerSmashFxTimer || 0) > 0) drawBolt(ctx, -30, -69, 30, -69, 5, 9, '#ff2e5b', 2.2, t * 30, false);
+      poly(ctx, [[-24, -88], [24, -88], [30, -78], [30, -60], [24, -50], [-24, -50], [-30, -60], [-30, -78]], hg, full ? '#38bdf8' : '#ef4444', 2.2);
+      glowLine(ctx, -14, -69, 14, -69, '#38bdf8', 3.4, 0.9);
+      glowLine(ctx, 0, -79, 0, -59, '#ff2e5b', 2.6, 0.9);
+      if (chg > 0.1 || (hero.hammerSmashFxTimer || 0) > 0) drawBolt(ctx, -30, -69, 30, -69, 5, 9, '#38bdf8', 2.4, t * 30, false);
     } else {
       ctx.fillStyle = '#1e293b'; ctx.fillRect(-2.5, 4, 5, 18);
       ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
@@ -611,7 +609,6 @@ window.ROE_RENDER_WORLD = (() => {
     const gravKneel = (game.gravityTimer || 0) > 0 && (hero.gravityStage || 0) === 0;
     const hammerFx = (hero.hammerPendingStrike || (hero.hammerSmashFxTimer || 0) > 0);
 
-    // STRICT WING VISIBILITY: Closed on Gates 1-3 & during Gravity! Open on Hammer Smash or Gate 6 100% Awaken!
     let wingLv = 0;
     if (!gravKneel) {
       if (baseForm >= 4) wingLv = 2;
@@ -687,7 +684,6 @@ window.ROE_RENDER_WORLD = (() => {
     ctx.restore();
   }
 
-  /* Bright Glowing Anime Crescent Slashes (no invisible dark fills!) */
   function drawSlashes(ctx, slashes) {
     if (!slashes || !slashes.length) return;
     for (let i = 0; i < slashes.length; i++) {
@@ -720,27 +716,28 @@ window.ROE_RENDER_WORLD = (() => {
     }
   }
 
-  /* Heavy Vertical Gravity Crush Pillar + Downward Pressure Rings */
   function drawGravityOverlay(ctx, hero, game, groundY, W) {
     const t = game.time || 0;
     ctx.save();
-    ctx.fillStyle = 'rgba(42, 8, 68, 0.24)'; ctx.fillRect(-100, -100, W + 200, groundY + 200);
-    // RESTORED heavy purple downward beam pressing directly onto the hero
-    const pg = ctx.createLinearGradient(hero.x - 95, 0, hero.x + 95, 0);
-    pg.addColorStop(0, 'rgba(147,51,234,0)'); pg.addColorStop(0.5, 'rgba(168,85,247,0.34)'); pg.addColorStop(1, 'rgba(147,51,234,0)');
-    ctx.fillStyle = pg; ctx.fillRect(hero.x - 95, -40, 190, groundY + 45);
-    ctx.strokeStyle = 'rgba(192,132,252,0.45)'; ctx.lineWidth = 3.2;
-    for (let i = 0; i < 16; i++) {
-      const lx = ((i * 97 + t * 18) % W), ly = ((t * 720 + i * 85) % groundY);
-      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + 68); ctx.stroke();
+    ctx.fillStyle = 'rgba(38, 6, 62, 0.30)'; ctx.fillRect(-100, -100, W + 200, groundY + 200);
+    // HEAVIER, DEEPER vertical purple pressure pillar pressing directly onto the hero
+    const pg = ctx.createLinearGradient(hero.x - 118, 0, hero.x + 118, 0);
+    pg.addColorStop(0, 'rgba(126,34,206,0)');
+    pg.addColorStop(0.5, 'rgba(147,51,234,0.52)');
+    pg.addColorStop(1, 'rgba(126,34,206,0)');
+    ctx.fillStyle = pg; ctx.fillRect(hero.x - 118, -40, 236, groundY + 45);
+    ctx.strokeStyle = 'rgba(192,132,252,0.52)'; ctx.lineWidth = 3.6;
+    for (let i = 0; i < 18; i++) {
+      const lx = ((i * 97 + t * 18) % W), ly = ((t * 760 + i * 85) % groundY);
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + 74); ctx.stroke();
     }
     if ((hero.gravityStage || 0) === 0) {
       const gp = clamp(hero.gravityProgress || 0, 0, 1);
       for (let r = 0; r < 3; r++) {
         const yOff = ((t * 150 + r * 42) % 126);
         ctx.strokeStyle = r % 2 === 0 ? '#c084fc' : '#ff2e5b';
-        ctx.lineWidth = 3.5; ctx.globalAlpha = 0.78 - yOff / 170;
-        ctx.beginPath(); ctx.ellipse(hero.x, hero.y - 115 + yOff, 72 - yOff * 0.14, 15, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 3.8; ctx.globalAlpha = 0.82 - yOff / 170;
+        ctx.beginPath(); ctx.ellipse(hero.x, hero.y - 115 + yOff, 76 - yOff * 0.14, 16, 0, 0, Math.PI * 2); ctx.stroke();
       }
       ctx.globalAlpha = 1;
       ctx.fillStyle = 'rgba(10,4,18,0.88)'; ctx.fillRect(hero.x - 42, hero.y - 118, 84, 10);
