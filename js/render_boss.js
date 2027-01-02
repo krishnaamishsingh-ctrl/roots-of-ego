@@ -1,4 +1,4 @@
-/* Roots of Ego V7 — Original V4/V5 Boss Silhouettes w/ Sharp Dark-Anime Polish */
+/* Roots of Ego V8 — V4/V5 Sharp Boss Silhouettes, Shadowed Sovereign Vaelkor & Tapered Eye Wisps */
 window.ROE_RENDER_BOSS = (() => {
   'use strict';
 
@@ -73,37 +73,48 @@ window.ROE_RENDER_BOSS = (() => {
     ctx.restore();
   }
 
-  function drawSlitEye(ctx, x, y, rx, ry, col, tilt = 0, trailDx = 0, trailDy = 0) {
+  /* Smooth tapered flame-mist wisp (zero stiff straight sticks!) */
+  function drawSlitEye(ctx, x, y, rx, ry, col, tilt = 0, wispDx = 0, wispDy = 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(x, y, 0.5, x, y, rx * 2.8);
+    const g = ctx.createRadialGradient(x, y, 0.5, x, y, rx * 2.9);
     g.addColorStop(0, col);
+    g.addColorStop(0.45, 'rgba(0,0,0,0.0)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, y, rx * 2.8, 0, Math.PI * 2); ctx.fill();
-    if (trailDx || trailDy) {
-      ctx.strokeStyle = col; ctx.globalAlpha = 0.72; ctx.lineWidth = ry * 1.4; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(x, y);
-      ctx.quadraticCurveTo(x + trailDx * 0.5, y + trailDy * 0.35 - 2, x + trailDx, y + trailDy);
-      ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, rx * 2.9, 0, Math.PI * 2); ctx.fill();
+
+    if (wispDx || wispDy) {
+      const len = Math.hypot(wispDx, wispDy) || 1;
+      const nx = -wispDy / len, ny = wispDx / len;
+      const half = Math.max(1.2, ry * 0.85);
+      const wg = ctx.createLinearGradient(x, y, x + wispDx, y + wispDy);
+      wg.addColorStop(0, col);
+      wg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.52;
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.moveTo(x + nx * half, y + ny * half);
+      ctx.quadraticCurveTo(x + wispDx * 0.5 + nx * (half * 0.4), y + wispDy * 0.5 - 2.2, x + wispDx, y + wispDy);
+      ctx.quadraticCurveTo(x + wispDx * 0.5 - nx * (half * 0.35), y + wispDy * 0.5 + 1.2, x - nx * half, y - ny * half);
+      ctx.closePath(); ctx.fill();
       ctx.globalAlpha = 1;
     }
+
     ctx.translate(x, y); ctx.rotate(tilt);
     ctx.fillStyle = col;
     ctx.beginPath(); ctx.moveTo(-rx, 0); ctx.lineTo(0, -ry); ctx.lineTo(rx, 0); ctx.lineTo(0, ry); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.52, ry * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.5, ry * 0.42, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
-  function drawCurvedWing(ctx, ox, oy, scale, flip, fillDark, fillEdge, rimCol, flap, veinAlpha = 0.2) {
+  function drawCurvedWing(ctx, ox, oy, scale, flip, fillDark, fillEdge, rimCol, flap, veinAlpha = 0.22) {
     ctx.save();
     ctx.translate(ox, oy);
     ctx.scale(flip * scale, scale);
     const g = ctx.createLinearGradient(0, -148, 228, 86);
-    g.addColorStop(0, fillDark);
-    g.addColorStop(0.7, fillEdge);
-    g.addColorStop(1, '#050108');
+    g.addColorStop(0, fillDark); g.addColorStop(0.7, fillEdge); g.addColorStop(1, '#050108');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -112,13 +123,9 @@ window.ROE_RENDER_BOSS = (() => {
     ctx.quadraticCurveTo(172, -10, 202, 40);
     ctx.quadraticCurveTo(124, 24, 142, 84);
     ctx.quadraticCurveTo(72, 44, 0, 48);
-    ctx.closePath();
-    ctx.fill();
+    ctx.closePath(); ctx.fill();
     ctx.strokeStyle = rimCol; ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(0, 0); ctx.quadraticCurveTo(62, -124 + flap * 0.5, 190, -162 + flap);
-    ctx.stroke();
-    // Subtle dark bone knuckle & membrane ribs
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(62, -124 + flap * 0.5, 190, -162 + flap); ctx.stroke();
     poly(ctx, [[104, -102 + flap * 0.42], [116, -126 + flap * 0.5], [114, -96 + flap * 0.4]], fillDark, rimCol, 1);
     ctx.strokeStyle = rimCol; ctx.globalAlpha = veinAlpha; ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -141,8 +148,7 @@ window.ROE_RENDER_BOSS = (() => {
     ctx.moveTo(6, -110 + c);
     ctx.quadraticCurveTo(58, -128 + Math.sin(t * 9) * 15, 110, -86 + Math.cos(t * 7) * 17);
     ctx.quadraticCurveTo(56, -92, 8, -96 + c);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.2; ctx.stroke();
 
     poly(ctx, [[-12, -52 + c], [-30 + run * 22, -2], [-9 + run * 22, -2], [2, -48 + c]], '#151b2b', '#090c14', 1);
     poly(ctx, [[8, -50 + c], [22 - run * 22, -2], [42 - run * 22, -2], [20, -48 + c]], '#1f2840', '#090c14', 1);
@@ -170,7 +176,7 @@ window.ROE_RENDER_BOSS = (() => {
     ctx.fillStyle = flash ? '#fff' : '#d8e0ec';
     ctx.beginPath(); ctx.ellipse(-10, -122 + c, 14, 18, -0.08, 0, Math.PI * 2); ctx.fill();
     poly(ctx, [[-23, -127 + c], [-10, -121 + c], [-19, -114 + c]], '#070b12', '#38bdf8', 1);
-    drawSlitEye(ctx, -16, -121 + c, 4.5, 1.9, '#2dd4bf', 0.16, 16, -4);
+    drawSlitEye(ctx, -16, -121 + c, 4.5, 1.9, '#2dd4bf', 0.16, 15, -4);
     ctx.strokeStyle = '#070b12'; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.moveTo(-21, -111 + c); ctx.quadraticCurveTo(-11, -102 + c, -1, -112 + c); ctx.stroke();
 
@@ -181,8 +187,7 @@ window.ROE_RENDER_BOSS = (() => {
     ctx.save(); ctx.translate(-22, -82 + c); ctx.rotate(wa);
     ctx.fillStyle = '#334155'; ctx.fillRect(0, -10, 4, 20);
     poly(ctx, [[0, -6], [-64, -2], [-46, 6], [-34, 2], [-22, 8], [0, 6]], '#e2e8f0', '#38bdf8', 1.3);
-    ctx.restore();
-    ctx.restore();
+    ctx.restore(); ctx.restore();
   }
 
   /* 2. KARNOK — Towering molten executioner knight w/ great axe & spiked chain hook */
@@ -205,12 +210,10 @@ window.ROE_RENDER_BOSS = (() => {
     poly(ctx, [[-58, -188 - bob], [58, -188 - bob], [44, -76 - bob], [-44, -76 - bob]], tg, '#7c5548', 2);
 
     poly(ctx, [[-28, -164 - bob], [24, -164 - bob], [18, -108 - bob], [-22, -108 - bob]], '#3f0808', p2 ? '#fde047' : '#f97316', 1.8);
-    ctx.save();
     for (let x = -13; x <= 11; x += 12) {
       ctx.fillStyle = p2 ? '#fef08a' : '#fb923c';
       ctx.fillRect(x, -158 - bob, 5, 44);
     }
-    ctx.restore();
 
     poly(ctx, [[-86, -194 - bob], [-22, -214 - bob], [-20, -152 - bob], [-82, -142 - bob]], '#3a2926', '#fb923c', 1.6);
     poly(ctx, [[22, -214 - bob], [90, -190 - bob], [82, -140 - bob], [20, -150 - bob]], '#2a1d1b', '#9a3412', 1.4);
@@ -219,7 +222,7 @@ window.ROE_RENDER_BOSS = (() => {
 
     poly(ctx, [[-34, -196 - bob], [-28, -242 - bob], [0, -258 - bob], [32, -238 - bob], [36, -196 - bob]], '#2b1e1e', '#7c5548', 1.6);
     poly(ctx, [[-28, -220 - bob], [10, -220 - bob], [6, -210 - bob], [-24, -210 - bob]], '#0d0404', null);
-    drawSlitEye(ctx, -12, -215 - bob, 8.5, 2.2, p2 ? '#fef08a' : '#ff6b1a', 0.04, 14, -3);
+    drawSlitEye(ctx, -12, -215 - bob, 8.5, 2.2, p2 ? '#fef08a' : '#ff6b1a', 0.04, 13, -2);
     poly(ctx, [[-26, -236 - bob], [-72, -274 - bob], [-36, -218 - bob]], '#3d1603', '#fb923c', 1.3);
     poly(ctx, [[22, -238 - bob], [64, -278 - bob], [32, -220 - bob]], '#291108', '#ea580c', 1.3);
 
@@ -240,18 +243,15 @@ window.ROE_RENDER_BOSS = (() => {
     ctx.quadraticCurveTo(-40, -104, -4, -96); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = p2 ? '#fde047' : '#f97316'; ctx.lineWidth = 1.7; ctx.stroke();
     poly(ctx, [[5, -152], [44, -138], [26, -110], [5, -108]], '#46464f', '#fb923c', 1.2);
-    ctx.restore();
-    ctx.restore();
+    ctx.restore(); ctx.restore();
   }
 
   /* 3. MORVETH — Tall hunched plague sorcerer w/ hooked bone scythe-lantern staff */
   function drawMorveth(ctx, boss, t, p2) {
     const flash = boss.hitFlash > 0, hover = Math.sin(t * 2.4) * 8;
-    ctx.save();
-    ctx.translate(0, hover);
+    ctx.save(); ctx.translate(0, hover);
 
-    ctx.save();
-    ctx.translate(8, -168); ctx.rotate(t * 0.65);
+    ctx.save(); ctx.translate(8, -168); ctx.rotate(t * 0.65);
     ctx.strokeStyle = p2 ? 'rgba(192,132,252,0.6)' : 'rgba(163,230,53,0.48)'; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.arc(0, 0, 82, 0, Math.PI * 2); ctx.stroke();
     for (let i = 0; i < 6; i++) {
@@ -262,8 +262,7 @@ window.ROE_RENDER_BOSS = (() => {
     ctx.restore();
 
     const rg = ctx.createLinearGradient(0, -214, 0, 0);
-    rg.addColorStop(0, flash ? '#d9f99d' : '#182824');
-    rg.addColorStop(0.6, '#0d1419'); rg.addColorStop(1, '#06080a');
+    rg.addColorStop(0, flash ? '#d9f99d' : '#182824'); rg.addColorStop(0.6, '#0d1419'); rg.addColorStop(1, '#06080a');
     ctx.fillStyle = rg;
     ctx.beginPath();
     ctx.moveTo(-30, -184); ctx.quadraticCurveTo(38, -198, 50, -120);
@@ -282,10 +281,9 @@ window.ROE_RENDER_BOSS = (() => {
     ctx.beginPath();
     ctx.moveTo(-22, -200); ctx.quadraticCurveTo(-52, -190, -64, -176);
     ctx.quadraticCurveTo(-30, -178, -14, -176); ctx.closePath(); ctx.fill();
-    drawSlitEye(ctx, -14, -199, 5.2, 2.2, '#a3e635', -0.1, 18, -5);
+    drawSlitEye(ctx, -14, -199, 5.2, 2.2, '#a3e635', -0.1, 16, -4);
 
-    ctx.save();
-    ctx.translate(-42, -122); ctx.rotate(boss.weaponAngle !== undefined ? boss.weaponAngle : -0.18);
+    ctx.save(); ctx.translate(-42, -122); ctx.rotate(boss.weaponAngle !== undefined ? boss.weaponAngle : -0.18);
     ctx.strokeStyle = '#3f3126'; ctx.lineWidth = 7.5; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, 108); ctx.quadraticCurveTo(-10, 8, 6, -98); ctx.stroke();
     poly(ctx, [[4, -92], [-72, -108], [-92, -62], [-56, -86], [2, -74]], '#16271e', '#a3e635', 1.9);
@@ -293,16 +291,14 @@ window.ROE_RENDER_BOSS = (() => {
     lg.addColorStop(0, '#ecfccb'); lg.addColorStop(0.5, p2 ? '#a855f7' : '#84cc16'); lg.addColorStop(1, 'rgba(132,204,22,0)');
     ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(-2, -62, 28, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#e7e5e4'; ctx.beginPath(); ctx.arc(-2, -62, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    ctx.restore();
+    ctx.restore(); ctx.restore();
   }
   /* 4. KRONATH — Tall time duelist w/ Roman clock halo & iconic Chrono Rapier */
   function drawKronath(ctx, boss, t) {
     const flash = boss.hitFlash > 0, freeze = boss._timeFrozen ? 0 : t;
     ctx.save();
 
-    ctx.save();
-    ctx.translate(4, -150);
+    ctx.save(); ctx.translate(4, -150);
     ctx.strokeStyle = '#d97706'; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.arc(0, 0, 96, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = 'rgba(147,197,253,0.58)'; ctx.lineWidth = 1.6;
@@ -336,7 +332,7 @@ window.ROE_RENDER_BOSS = (() => {
     ctx.beginPath(); ctx.ellipse(-2, -196, 16, 21, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.7;
     ctx.beginPath(); ctx.moveTo(4, -214); ctx.lineTo(-2, -198); ctx.lineTo(6, -188); ctx.stroke();
-    drawSlitEye(ctx, -10, -198, 5.4, 2.1, '#67e8f9', 0.14, 16, -4);
+    drawSlitEye(ctx, -10, -198, 5.4, 2.1, '#67e8f9', 0.14, 15, -3);
 
     const wa = boss.weaponAngle !== undefined ? boss.weaponAngle : -0.35;
     ctx.save(); ctx.translate(-22, -124); ctx.rotate(wa);
@@ -347,8 +343,7 @@ window.ROE_RENDER_BOSS = (() => {
     ctx.restore();
     ctx.save(); ctx.translate(16, -118); ctx.rotate(0.55 - wa * 0.4);
     poly(ctx, [[0, -3.5], [-92, 0], [0, 3.5]], '#cbd5e1', '#67e8f9', 1.2);
-    ctx.restore();
-    ctx.restore();
+    ctx.restore(); ctx.restore();
   }
 
   /* 5. DRAVOS — Grounded human w/ evolving Cane (20%) -> Scepter (80%) -> Abyssal Halberd (100%) */
@@ -419,12 +414,12 @@ window.ROE_RENDER_BOSS = (() => {
     poly(ctx, [[-16, -188], [-22, -206], [-4, -216], [16, -212], [22, -192], [12, -172], [8, -190], [-4, -196]], '#110a1a', trim, 0.9);
     if (lv >= 1) poly(ctx, [[-8, -202], [-28, -242], [2, -208]], '#1f0826', trim, 1.3);
     if (lv >= 2) poly(ctx, [[10, -202], [32, -246], [4, -208]], '#1f0826', trim, 1.3);
-    drawSlitEye(ctx, -10, -186, lv >= 1 ? 4.4 : 3.2, 1.6, lv >= 1 ? '#e879f9' : '#be123c', 0.1, lv >= 1 ? 16 : 6, -3);
+    drawSlitEye(ctx, -10, -186, lv >= 1 ? 4.4 : 3.2, 1.6, lv >= 1 ? '#e879f9' : '#be123c', 0.1, lv >= 1 ? 14 : 6, -2);
     ctx.strokeStyle = lv >= 2 ? '#fda4af' : '#4a2518'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(-12, -175); ctx.quadraticCurveTo(-5, -172, 2, -176); ctx.stroke();
     ctx.restore();
   }
-  /* 6. VAELKOR — Original Colossal Sovereign w/ Sharp Armored Skull-Helm & Clean 3-Stage Evolution */
+  /* 6. VAELKOR — Shadowed Menacing Sovereign (No Neon Jaw Outline, No Stiff Eye Sticks!) */
   function drawVaelkorWeapon(ctx, hx, hy, ang, p2, chrono, t, sealLv) {
     const rim = chrono ? '#67e8f9' : (p2 || sealLv >= 2 ? '#ff2e5b' : '#f43f5e');
     const core = chrono ? '#a5f3fc' : '#ff2e5b';
@@ -437,8 +432,7 @@ window.ROE_RENDER_BOSS = (() => {
     ctx.fillStyle = core; ctx.globalAlpha = 0.72 + Math.sin(t * 10) * 0.2;
     ctx.fillRect(28, -3, 206, 6);
     ctx.fillStyle = '#fff1f2'; ctx.fillRect(36, -1.2, 192, 2.4);
-    ctx.restore();
-    ctx.restore();
+    ctx.restore(); ctx.restore();
   }
 
   function drawVaelkorArm(ctx, sx, sy, hx, hy, flash, t, isRight, boss, p2, chrono, sealLv) {
@@ -449,25 +443,19 @@ window.ROE_RENDER_BOSS = (() => {
     ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(mx, my, hx, hy); ctx.stroke();
     ctx.strokeStyle = '#330824'; ctx.lineWidth = 22;
     ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(mx, my, hx, hy); ctx.stroke();
-    ctx.strokeStyle = rim; ctx.globalAlpha = 0.35; ctx.lineWidth = 2;
+    ctx.strokeStyle = rim; ctx.globalAlpha = 0.34; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(mx, my - 8, hx, hy); ctx.stroke();
     ctx.restore();
-
     if (isRight) {
-      const wpnAng = boss.weaponAngle !== undefined ? boss.weaponAngle : (-2.38 + Math.sin(t * 1.4) * 0.08);
-      drawVaelkorWeapon(ctx, hx, hy, wpnAng, p2, chrono, t, sealLv);
+      drawVaelkorWeapon(ctx, hx, hy, boss.weaponAngle !== undefined ? boss.weaponAngle : (-2.38 + Math.sin(t * 1.4) * 0.08), p2, chrono, t, sealLv);
     }
-
     ctx.save(); ctx.translate(hx, hy); ctx.rotate(Math.atan2(hy - my, hx - mx));
     ctx.fillStyle = flash ? '#ffe4e6' : '#210720';
     ctx.beginPath(); ctx.ellipse(8, 0, 32, 28, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = rim; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(8, 0, 26, -1.1, 1.1); ctx.stroke();
-    for (let i = -2; i <= 2; i++) {
-      poly(ctx, [[22, i * 10 - 3], [62, i * 13 + 3], [26, i * 10 + 4]], '#0e0310', rim, 1.2);
-    }
+    for (let i = -2; i <= 2; i++) poly(ctx, [[22, i * 10 - 3], [62, i * 13 + 3], [26, i * 10 + 4]], '#0e0310', rim, 1.2);
     ctx.restore();
-
     if (!isRight) {
       const ox = hx - 22, oy = hy - 34;
       const og = ctx.createRadialGradient(ox, oy, 4, ox, oy, 40);
@@ -486,28 +474,23 @@ window.ROE_RENDER_BOSS = (() => {
     const rim = chrono ? '#67e8f9' : (p2 || sealLv >= 2 ? '#ff2e5b' : '#be123c');
     const flap = Math.sin(t * 2.2) * 14;
     const scale = sealLv >= 3 ? 1.09 : (p2 || sealLv >= 2 ? 1.05 : 1.0);
+    const hl = boss.handL || { x: bx - 175, y: by - 45 }, hr = boss.handR || { x: bx + 175, y: by - 45 };
 
-    // Ominous Blood-Eclipse dark disk halo behind the horns
-    ctx.save(); ctx.translate(bx, by - 208);
-    ctx.fillStyle = 'rgba(8,2,10,0.86)';
-    ctx.beginPath(); ctx.arc(0, 0, sealLv >= 3 ? 104 : 92, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = rim; ctx.lineWidth = sealLv >= 2 ? 3.8 : 3.0;
-    ctx.beginPath(); ctx.arc(0, 0, sealLv >= 3 ? 104 : 92, -2.6, -0.54); ctx.stroke();
-    if (sealLv >= 2) {
-      ctx.strokeStyle = chrono ? '#67e8f9' : 'rgba(255,46,91,0.5)'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(0, 0, sealLv >= 3 ? 118 : 106, 0.25, Math.PI - 0.25); ctx.stroke();
-    }
-    ctx.restore();
+    // Feathered Dark Blood-Eclipse aura behind crown & horns
+    const eg = ctx.createRadialGradient(bx, by - 208, 34, bx, by - 208, sealLv >= 3 ? 148 : 122);
+    eg.addColorStop(0, 'rgba(4,0,8,0.92)');
+    eg.addColorStop(0.68, chrono ? 'rgba(56,189,248,0.22)' : 'rgba(190,18,60,0.26)');
+    eg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(bx, by - 208, sealLv >= 3 ? 148 : 122, 0, Math.PI * 2); ctx.fill();
 
-    // Majestic curved Sovereign wings (+ subtle lower shadow fins on Stage 3)
-    drawCurvedWing(ctx, bx - 44, by - 115, 1.28 * scale, -1, '#1a0417', '#060108', rim, flap, sealLv >= 2 ? 0.34 : 0.2);
-    drawCurvedWing(ctx, bx + 44, by - 115, 1.28 * scale, 1, '#1a0417', '#060108', rim, flap, sealLv >= 2 ? 0.34 : 0.2);
+    // Sweeping dark Sovereign wings (+ Stage 3 lower abyssal wing fins)
+    drawCurvedWing(ctx, bx - 44, by - 115, 1.28 * scale, -1, '#180316', '#060108', rim, flap, sealLv >= 2 ? 0.32 : 0.2);
+    drawCurvedWing(ctx, bx + 44, by - 115, 1.28 * scale, 1, '#180316', '#060108', rim, flap, sealLv >= 2 ? 0.32 : 0.2);
     if (sealLv >= 3) {
-      drawCurvedWing(ctx, bx - 36, by - 68, 0.86 * scale, -1, '#120210', '#050106', '#ff2e5b', -flap * 0.7, 0.28);
-      drawCurvedWing(ctx, bx + 36, by - 68, 0.86 * scale, 1, '#120210', '#050106', '#ff2e5b', -flap * 0.7, 0.28);
+      drawCurvedWing(ctx, bx - 36, by - 68, 0.88 * scale, -1, '#120210', '#040006', '#be123c', -flap * 0.7, 0.26);
+      drawCurvedWing(ctx, bx + 36, by - 68, 0.88 * scale, 1, '#120210', '#040006', '#be123c', -flap * 0.7, 0.26);
     }
 
-    // Shadow lower mantle fading downward
     const sg = ctx.createLinearGradient(bx, by - 30, bx, by + 168);
     sg.addColorStop(0, '#140414'); sg.addColorStop(1, 'rgba(6,1,8,0)');
     ctx.fillStyle = sg;
@@ -515,59 +498,67 @@ window.ROE_RENDER_BOSS = (() => {
     ctx.quadraticCurveTo(bx + 102, by + 84, bx + 122, by + 166); ctx.lineTo(bx - 122, by + 166);
     ctx.quadraticCurveTo(bx - 102, by + 84, bx - 64, by - 10); ctx.closePath(); ctx.fill();
 
-    // Broad armored torso & sharp layered pauldrons
+    // Broad armored chest & pauldrons
     const tg = ctx.createLinearGradient(bx - 120, by - 165, bx + 120, by + 30);
     tg.addColorStop(0, flash ? '#ffe4e6' : '#300a28'); tg.addColorStop(0.46, '#160518'); tg.addColorStop(1, '#070109');
     ctx.fillStyle = tg;
     ctx.beginPath(); ctx.moveTo(bx - 120, by - 134); ctx.quadraticCurveTo(bx, by - 172, bx + 120, by - 134);
     ctx.quadraticCurveTo(bx + 98, by - 46, bx + 70, by + 16); ctx.quadraticCurveTo(bx, by + 58, bx - 70, by + 16);
     ctx.quadraticCurveTo(bx - 98, by - 46, bx - 120, by - 134);
-    ctx.closePath(); ctx.fill(); ctx.strokeStyle = rim; ctx.lineWidth = 2.2; ctx.stroke();
-    poly(ctx, [[bx - 144, by - 148], [bx - 62, by - 176], [bx - 52, by - 96], [bx - 128, by - 88]], '#21071c', rim, 1.8);
-    poly(ctx, [[bx + 62, by - 176], [bx + 144, by - 148], [bx + 128, by - 88], [bx + 52, by - 96]], '#21071c', rim, 1.8);
+    ctx.closePath(); ctx.fill(); ctx.strokeStyle = rim; ctx.lineWidth = 2.0; ctx.stroke();
+    poly(ctx, [[bx - 144, by - 148], [bx - 62, by - 176], [bx - 52, by - 96], [bx - 128, by - 88]], '#21071c', rim, 1.6);
+    poly(ctx, [[bx + 62, by - 176], [bx + 144, by - 148], [bx + 128, by - 88], [bx + 52, by - 96]], '#21071c', rim, 1.6);
 
-    // Subtle chest rib-crack glow & pulsing core
     const cg = ctx.createRadialGradient(bx, by - 76, 4, bx, by - 76, sealLv >= 2 ? 54 : 44);
     cg.addColorStop(0, '#fff1f2'); cg.addColorStop(0.35, chrono ? '#67e8f9' : '#ff2e5b'); cg.addColorStop(1, 'rgba(255,46,91,0)');
     ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(bx, by - 76, sealLv >= 2 ? 54 : 44, 0, Math.PI * 2); ctx.fill();
     if (sealLv >= 2) {
-      ctx.strokeStyle = chrono ? '#67e8f9' : '#ff2e5b'; ctx.globalAlpha = 0.72; ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(bx - 28, by - 92); ctx.lineTo(bx - 76, by - 116);
-      ctx.moveTo(bx + 28, by - 92); ctx.lineTo(bx + 76, by - 116);
-      ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = chrono ? '#67e8f9' : '#ff2e5b'; ctx.globalAlpha = 0.68; ctx.lineWidth = 2.1;
+      ctx.beginPath(); ctx.moveTo(bx - 28, by - 92); ctx.lineTo(bx - 76, by - 116); ctx.moveTo(bx + 28, by - 92); ctx.lineTo(bx + 76, by - 116); ctx.stroke();
+      ctx.globalAlpha = 1;
     }
 
-    // Sharp chiseled armored demon skull-helm (NO goofy round egg head or extra eyes!)
-    const jaw = (boss.jawOpen || 0) * 16;
-    poly(ctx, [
-      [bx, by - 228], [bx + 36, by - 210], [bx + 42, by - 176],
-      [bx + 24, by - 150 + jaw * 0.2], [bx, by - 140 + jaw * 0.55],
-      [bx - 24, by - 150 + jaw * 0.2], [bx - 42, by - 176], [bx - 36, by - 210]
-    ], flash ? '#ffe4e6' : '#120313', rim, 1.8);
-    // Angular brow plate casting dark shadow over sunken eye sockets
-    poly(ctx, [[bx - 38, by - 204], [bx, by - 190], [bx + 38, by - 204], [bx + 28, by - 188], [bx, by - 180], [bx - 28, by - 188]], '#08010a', null);
-    if (jaw > 2.5) {
-      poly(ctx, [[bx - 16, by - 156], [bx, by - 152 + jaw * 0.55], [bx + 16, by - 156], [bx, by - 160]], '#3b0518', null);
-      ctx.fillStyle = '#fff1f2';
-      poly(ctx, [[bx - 9, by - 158], [bx - 7, by - 151], [bx - 5, by - 158]], '#fff1f2', null);
-      poly(ctx, [[bx + 5, by - 158], [bx + 7, by - 151], [bx + 9, by - 158]], '#fff1f2', null);
+    // Raised obsidian collar seamlessly cradling the shadowed Sovereign face
+    poly(ctx, [[bx - 66, by - 152], [bx - 52, by - 204], [bx - 22, by - 166], [bx + 22, by - 166], [bx + 52, by - 204], [bx + 66, by - 152]], '#0b020c', '#2e0824', 1.4);
+
+    // Shadow-draped demon skull-helm (gradient fade, NO neon outline around jaw!)
+    const jaw = clamp(boss.jawOpen || 0, 0, 1) * 14;
+    const hg = ctx.createLinearGradient(bx, by - 236, bx, by - 140);
+    hg.addColorStop(0, flash ? '#ffe4e6' : '#1f0620'); hg.addColorStop(0.55, '#09020a'); hg.addColorStop(1, '#020004');
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.moveTo(bx, by - 234);
+    ctx.quadraticCurveTo(bx + 42, by - 218, bx + 38, by - 172);
+    ctx.quadraticCurveTo(bx + 24, by - 142 + jaw * 0.35, bx, by - 134 + jaw * 0.55);
+    ctx.quadraticCurveTo(bx - 24, by - 142 + jaw * 0.35, bx - 38, by - 172);
+    ctx.quadraticCurveTo(bx - 42, by - 218, bx, by - 234);
+    ctx.closePath(); ctx.fill();
+
+    // Dark obsidian horns rooted organically at temples w/ faint outer rim
+    poly(ctx, [[bx - 24, by - 218], [bx - 114, by - 322], [bx - 76, by - 252], [bx - 50, by - 232], [bx - 10, by - 210]], '#110312', '#4c1030', 1.4);
+    poly(ctx, [[bx + 24, by - 218], [bx + 114, by - 322], [bx + 76, by - 252], [bx + 50, by - 232], [bx + 10, by - 210]], '#110312', '#4c1030', 1.4);
+    ctx.strokeStyle = rim; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(bx - 24, by - 218); ctx.quadraticCurveTo(bx - 78, by - 270, bx - 114, by - 322);
+    ctx.moveTo(bx + 24, by - 218); ctx.quadraticCurveTo(bx + 78, by - 270, bx + 114, by - 322); ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Subtle crest shadow brow plate + deep recessed pitch-black eye sockets
+    poly(ctx, [[bx - 36, by - 204], [bx, by - 186], [bx + 36, by - 204], [bx + 28, by - 182], [bx, by - 174], [bx - 28, by - 182]], '#030005', null);
+    if (jaw > 2.8) {
+      poly(ctx, [[bx - 15, by - 156], [bx, by - 152 + jaw * 0.6], [bx + 15, by - 156], [bx, by - 160]], '#290312', null);
+      poly(ctx, [[bx - 8, by - 158], [bx - 6, by - 150], [bx - 4, by - 158]], '#e2e8f0', null);
+      poly(ctx, [[bx + 4, by - 158], [bx + 6, by - 150], [bx + 8, by - 158]], '#e2e8f0', null);
     }
-    // 2 monumental sweeping obsidian horns
-    poly(ctx, [[bx - 26, by - 214], [bx - 108, by - 314], [bx - 58, by - 242], [bx - 12, by - 208]], '#160416', rim, 1.8);
-    poly(ctx, [[bx + 26, by - 214], [bx + 108, by - 314], [bx + 58, by - 242], [bx + 12, by - 208]], '#160416', rim, 1.8);
-    // Razor-thin menacing Sovereign slit eyes
     const eyeCol = chrono ? '#67e8f9' : '#ff2e5b';
-    drawSlitEye(ctx, bx - 17, by - 184, 11, 2.8, eyeCol, 0.24, -18, -5);
-    drawSlitEye(ctx, bx + 17, by - 184, 11, 2.8, eyeCol, -0.24, 18, -5);
+    drawSlitEye(ctx, bx - 16, by - 186, 10.5, 2.5, eyeCol, 0.28, -9, -6);
+    drawSlitEye(ctx, bx + 16, by - 186, 10.5, 2.5, eyeCol, -0.28, 9, -6);
 
     if (boss.speakRingTimer > 0) {
-      const rp = (t * 2.4) % 1; ctx.strokeStyle = rim; ctx.globalAlpha = 1 - rp; ctx.lineWidth = 3;
+      const rp = (t * 2.4) % 1; ctx.strokeStyle = rim; ctx.globalAlpha = (1 - rp) * 0.85; ctx.lineWidth = 2.8;
       ctx.beginPath(); ctx.arc(bx, by - 166, 26 + rp * 120, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
     }
-
-    drawVaelkorArm(ctx, bx - 98, by - 110, (boss.handL || { x: bx - 175 }).x, (boss.handL || { y: by - 45 }).y, flash, t, false, boss, p2, chrono, sealLv);
-    drawVaelkorArm(ctx, bx + 98, by - 110, (boss.handR || { x: bx + 175 }).x, (boss.handR || { y: by - 45 }).y, flash, t, true, boss, p2, chrono, sealLv);
+    drawVaelkorArm(ctx, bx - 98, by - 110, hl.x, hl.y, flash, t, false, boss, p2, chrono, sealLv);
+    drawVaelkorArm(ctx, bx + 98, by - 110, hr.x, hr.y, flash, t, true, boss, p2, chrono, sealLv);
   }
 
   function drawBoss(ctx, boss, game, hero, groundY = 590) {
@@ -575,7 +566,6 @@ window.ROE_RENDER_BOSS = (() => {
     const chrono = (game.chronoSealTimer || 0) > 0 || boss.pattern === 'chronoSeal' || boss.pattern === 'chronoHeal';
     boss._timeFrozen = (game.timeFreezeTimer || 0) > 0;
     drawGroundShadow(ctx, boss.x, boss.id === 'vaelkor' ? groundY - 80 : boss.y, groundY, boss.id === 'vaelkor' ? 148 : boss.id === 'karnok' ? 72 : 46, 13);
-
     const spriteKey = boss.id === 'dravos' ? `dravos_${boss.powerLevel >= 2 ? 100 : boss.powerLevel === 1 ? 80 : 20}` : boss.id;
     const img = getSprite(spriteKey);
     ctx.save();
