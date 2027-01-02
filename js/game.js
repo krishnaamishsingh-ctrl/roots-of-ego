@@ -117,11 +117,12 @@
   function resizeCanvas() {
     cssW = window.innerWidth; cssH = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
-    if (cssH > cssW * 1.05) {
-      viewScale = cssW / 1240; originX = (cssW - ARENA_W * viewScale) * 0.5;
+        if (cssH > cssW * 1.05) {
+      viewScale = cssW / 1060; originX = (cssW - ARENA_W * viewScale) * 0.5;
       const topSafe = 152, availH = Math.max(240, cssH - 225 - topSafe);
-      originY = topSafe + Math.max(0, (availH - ARENA_H * viewScale) * 0.3);
-    } else {
+      originY = topSafe + Math.max(0, (availH - ARENA_H * viewScale) * 0.55);
+        }
+        else {
       viewScale = Math.min(cssW / 1240, cssH / 710);
       originX = (cssW - ARENA_W * viewScale) * 0.5; originY = (cssH - ARENA_H * viewScale) * 0.5 + 10;
     }
