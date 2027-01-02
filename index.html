@@ -4,26 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ROOTS OF EGO</title>
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
-  <!-- LIVE ERROR DEBUGGER -->
-  <div id="debugErrBox" style="display:none;position:fixed;top:8px;left:8px;right:8px;z-index:99999;background:#450a0a;color:#fecaca;border:2px solid #ef4444;border-radius:8px;padding:10px;font:12px monospace;white-space:pre-wrap;word-break:break-word;max-height:45vh;overflow:auto;"></div>
-  <script>
-    window.__roeErrs = [];
-    function showRoeErr(msg) {
-      window.__roeErrs.push(msg);
-      var b = document.getElementById('debugErrBox');
-      if (b) { b.style.display = 'block'; b.textContent = 'ERROR FOUND:\n' + window.__roeErrs.join('\n---\n'); }
-    }
-    window.addEventListener('error', function(e) {
-      showRoeErr((e.message || 'Unknown error') + '\nFile: ' + (e.filename || '?') + '\nLine: ' + (e.lineno || '?') + ':' + (e.colno || '?'));
-    });
-    window.addEventListener('unhandledrejection', function(e) {
-      showRoeErr('Promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
-    });
-  </script>
-
   <div id="gameRoot">
     <canvas id="gameCanvas"></canvas>
     <div id="hudTop">
@@ -98,11 +81,11 @@
       <div class="btn-row"><button id="nextGateBtn" class="primary-btn">NEXT GATE</button><button id="retryBtn" class="secondary-btn">REMATCH</button><button id="endMapBtn" class="secondary-btn">GATE MAP</button></div>
     </div>
   </div>
-  <script src="js/data.js?v=5"></script>
-  <script src="js/audio.js?v=5"></script>
-  <script src="js/render_boss.js?v=5"></script>
-  <script src="js/render_world.js?v=5"></script>
-  <script src="js/boss_ai.js?v=5"></script>
-  <script src="js/game.js?v=5"></script>
+  <script src="js/data.js?v=6"></script>
+  <script src="js/audio.js?v=6"></script>
+  <script src="js/render_boss.js?v=6"></script>
+  <script src="js/render_world.js?v=6"></script>
+  <script src="js/boss_ai.js?v=6"></script>
+  <script src="js/game.js?v=6"></script>
 </body>
 </html>
